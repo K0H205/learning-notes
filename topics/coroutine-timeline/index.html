@@ -75,7 +75,6 @@ ol#log { list-style:none; margin:6px 0 0; padding:10px 14px; max-height:190px; o
 ol#log li { padding:1px 0; }
 ol#log li.warn { color:var(--warn); } ol#log li.err { color:var(--err); } ol#log li.ok { color:var(--ok); } ol#log li.info { color:var(--muted); }
 ol#log li.last { font-weight:700; }
-.st-ok { color:var(--ok); font-weight:600; } .st-ng { color:var(--err); font-weight:600; }
 svg text.mk { font-size:13px; font-weight:700; }
 </style>
 </head>
@@ -84,7 +83,63 @@ svg text.mk { font-size:13px; font-weight:700; }
   <p><a href="../../">&larr; 一覧へ戻る</a></p>
   <h1>コルーチンのタイムライン</h1>
   <p class="muted">「どのスレッドで、いつ中断し、いつ再開するか」「失敗とキャンセルがどう伝わるか」を、時間軸で追います。</p>
-  <p class="note" style="margin:16px 0">ここでの動きは、Kotlin 公式ドキュメントに書かれている規則（suspend でスレッドを手放す、親子の取り消しの伝播、<code>supervisorScope</code>、協調的キャンセル、Dispatcher のスレッド数）を実装した<strong>挙動モデル</strong>です。実際のスケジューラの内部（スレッドの選び方や実行順）の再現ではありません。確認できた規則と未確認の点は、下の「ファクトチェック」に分けて示しています。</p>
+
+  <h2>基本の説明</h2>
+  <section class="card">
+    <ul style="margin:0;padding-left:1.2em">
+      <li><strong>コルーチン</strong>は、途中で<strong>中断（suspend）</strong>して、あとで再開できる処理のかたまりです。中断している間、スレッドはブロックされず、他の処理に使えます。</li>
+      <li><strong>suspend 関数</strong>は、<code>delay</code> のような中断できる関数を呼べる関数です。中断できる場所が<strong>中断点</strong>になります。</li>
+      <li><code>launch</code> は結果を返さずに <code>Job</code> を返し、<code>async</code> は結果を持つ <code>Deferred</code> を返します。<code>await()</code> は結果が出るまで suspend します。</li>
+      <li><strong>Dispatcher</strong> は「どのスレッドで動かすか」を決めます。<code>Dispatchers.Default</code> はコア数と同数（最小2）、<code>Dispatchers.IO</code> は既定の上限が「64 とコア数の大きい方」です。</li>
+      <li><strong>構造化された並行性</strong>: 親は子の完了を待ち、親がキャンセルされると子も再帰的にキャンセルされます。</li>
+      <li><strong>キャンセルは協調的</strong>です。コルーチンは、中断点や <code>isActive</code> / <code>ensureActive()</code> の確認に来たときに、はじめて止まります。</li>
+    </ul>
+
+    <h3>1. 最小の例: launch、async、suspend 関数</h3>
+<pre><code>import kotlinx.coroutines.*
+
+suspend fun fetchPrice(): Int {
+    delay(1_000)        // 中断点: この間、スレッドは他のコルーチンが使える
+    return 100
+}
+
+fun main() = runBlocking {        // 通常の関数からコルーチンの世界へ橋渡し
+    val job = launch {            // 結果を返さない。Job を返す
+        println("launch")
+    }
+    val price = async { fetchPrice() }   // 結果を返す。Deferred を返す
+    println(price.await())        // 結果が出るまで suspend
+    job.join()
+}</code></pre>
+
+    <h3>2. Dispatcher を切り替える</h3>
+<pre><code>suspend fun readConfig(): String =
+    withContext(Dispatchers.IO) {   // ブロッキングI/Oは IO で実行する
+        File("config.txt").readText()
+    }
+
+launch(Dispatchers.Default) {       // CPU を使う処理は Default で実行する
+    heavyComputation()
+}</code></pre>
+
+    <h3>3. 構造化された並行性とキャンセル</h3>
+<pre><code>coroutineScope {
+    launch { work("A") }
+    launch { work("B") }
+}   // A と B の両方が終わるまで、ここから先へ進まない
+
+val job = launch {
+    repeat(1_000) {
+        ensureActive()      // 取り消されていたらここで止まる（協調的キャンセル）
+        step()
+    }
+}
+delay(100)
+job.cancel()                // 子があれば、子も再帰的に取り消される</code></pre>
+  </section>
+
+  <h2>シミュレーション</h2>
+  <p class="note" style="margin:16px 0">下のシミュレーションは、Kotlin 公式ドキュメントに書かれている規則（suspend でスレッドを手放す、親子の取り消しの伝播、<code>supervisorScope</code>、協調的キャンセル、Dispatcher のスレッド数）を実装した<strong>挙動モデル</strong>です。実際のスケジューラの内部（スレッドの選び方や実行順）の再現ではありません。</p>
 
   <div class="tabs" role="tablist" aria-label="シナリオ">
     <button type="button" class="tab" role="tab" id="tab-0" aria-selected="true" aria-controls="panel">suspend と ブロッキング</button>
@@ -128,41 +183,6 @@ svg text.mk { font-size:13px; font-weight:700; }
     <pre><code id="code"></code></pre>
   </section>
 
-  <h2>ファクトチェック</h2>
-  <p class="muted" style="font-size:.9rem">公式ドキュメントで確認した内容と、確認できていない内容を分けています（確認日: 2026-11-28）。</p>
-  <table>
-    <thead><tr><th>主張・規則</th><th>状態</th><th>出典・備考</th></tr></thead>
-    <tbody>
-      <tr><td>suspend 中、スレッドはブロックされず他の処理に使える</td><td class="st-ok">確認済み</td>
-          <td><a href="https://kotlinlang.org/docs/coroutines-basics.html">Coroutines basics</a></td></tr>
-      <tr><td><code>Dispatchers.Default</code> はコア数と同数まで（最小2）のスレッドを使う</td><td class="st-ok">確認済み</td>
-          <td><a href="https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html">Coroutine context and dispatchers</a></td></tr>
-      <tr><td><code>Dispatchers.IO</code> の既定上限は「64 とコア数の大きい方」</td><td class="st-ok">確認済み</td>
-          <td><a href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-i-o.html">Dispatchers.IO (API)</a></td></tr>
-      <tr><td>IO は Default とスレッドを共有する</td><td class="st-ok">確認済み</td>
-          <td>同上。このページの図では IO を独立したプールとして描いており、<strong>単純化</strong>です。</td></tr>
-      <tr><td>親は子の完了を待つ。親が失敗・キャンセルされると子は再帰的にキャンセルされる</td><td class="st-ok">確認済み</td>
-          <td><a href="https://kotlinlang.org/docs/coroutines-basics.html">Coroutines basics</a></td></tr>
-      <tr><td>子が例外（CancellationException 以外）で失敗すると親が取り消され、その親が他の子を取り消す。この動作は上書きできない</td><td class="st-ok">確認済み</td>
-          <td><a href="https://kotlinlang.org/docs/exception-handling.html">Exception handling</a></td></tr>
-      <tr><td>子を <code>cancel</code> しても親は取り消されない</td><td class="st-ok">確認済み</td>
-          <td>同上</td></tr>
-      <tr><td><code>supervisorScope</code> では子の失敗が親や他の子に伝わらない。各子が自分で例外を処理する</td><td class="st-ok">確認済み</td>
-          <td>同上</td></tr>
-      <tr><td>キャンセルは協調的で、<code>delay</code> など suspend 関数や <code>isActive</code>／<code>ensureActive()</code> の確認が中断点になる</td><td class="st-ok">確認済み</td>
-          <td><a href="https://kotlinlang.org/docs/coroutines-cancellation.html">Cancellation and timeouts</a></td></tr>
-      <tr><td><code>async</code> の例外は <code>Deferred</code> に保持され、<code>await</code> で取り出す。<code>await</code> は結果が出るまで suspend する</td><td class="st-ok">確認済み</td>
-          <td><a href="https://kotlinlang.org/docs/exception-handling.html">Exception handling</a>、<a href="https://kotlinlang.org/docs/coroutines-basics.html">basics</a>。このページでは例外側は描いていません。</td></tr>
-      <tr><td><code>Thread.sleep</code> 中はキャンセルを検知できない</td><td class="st-ng">明示記述は未確認</td>
-          <td>「協調的（suspend するか明示的に確認したときだけ反応）」という記述からの<strong>推論</strong>です。</td></tr>
-      <tr><td>suspend から戻ったコルーチンがどのスレッドで再開するか</td><td class="st-ng">未確認</td>
-          <td>今回読んだ範囲に記述なし。図は「空いたスレッドへFIFOで割り当てる」というモデルです。</td></tr>
-      <tr><td>通常の scope で <code>async</code> が失敗したとき親が取り消される関係</td><td class="st-ng">未確認</td>
-          <td>今回読んだページでは明示されておらず、このページでは主張していません。</td></tr>
-      <tr><td>図の tick 数・並び順</td><td class="st-ng">非該当</td>
-          <td>モデル上の値であり、実測値ではありません。</td></tr>
-    </tbody>
-  </table>
 </main>
 <noscript><p style="max-width:760px;margin:0 auto;padding:0 16px 32px">JavaScript を有効にすると、シミュレーションが動きます。</p></noscript>
 
