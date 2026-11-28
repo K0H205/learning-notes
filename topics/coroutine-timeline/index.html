@@ -6,267 +6,501 @@
 <title>コルーチンのタイムライン</title>
 <style>
   :root {
-    --bg:#fafafa; --fg:#222; --muted:#666; --card:#fff; --border:#ddd; --accent:#2563eb; --queue:#e5e7eb; --warn:#b45309;
-    --c0:#2563eb; --c1:#d97706; --c2:#059669; --c3:#db2777; --c4:#7c3aed; --c5:#0891b2; --on-c:#fff;
+    --bg:#fafafa; --fg:#222; --muted:#666; --card:#fff; --border:#ddd; --accent:#2563eb; --queue:#e5e7eb; --warn:#b45309; --ok:#047857; --err:#b91c1c;
+    --c0:#2563eb; --c1:#d97706; --c2:#059669; --c3:#db2777; --c4:#7c3aed; --c5:#0891b2; --c6:#65a30d; --c7:#9333ea; --cp:#6b7280; --on-c:#fff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg:#111; --fg:#eee; --muted:#9a9a9a; --card:#1b1b1b; --border:#333; --accent:#7aa2ff; --queue:#2c2c2c; --warn:#fbbf24;
-      --c0:#7aa2ff; --c1:#fbbf24; --c2:#34d399; --c3:#f472b6; --c4:#a78bfa; --c5:#22d3ee; --on-c:#111;
+      --bg:#111; --fg:#eee; --muted:#9a9a9a; --card:#1b1b1b; --border:#333; --accent:#7aa2ff; --queue:#2c2c2c; --warn:#fbbf24; --ok:#34d399; --err:#f87171;
+      --c0:#7aa2ff; --c1:#fbbf24; --c2:#34d399; --c3:#f472b6; --c4:#a78bfa; --c5:#22d3ee; --c6:#a3e635; --c7:#c084fc; --cp:#9ca3af; --on-c:#111;
     }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height:1.7; }
-  main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
   a { color:var(--accent); }
   h1 { margin:8px 0 4px; font-size:1.7rem; }
   h2 { margin:32px 0 8px; font-size:1.2rem; }
-  p.lead, .muted { color:var(--muted); }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .muted { color:var(--muted); }
   .note { border-left:4px solid var(--warn); background:var(--card); padding:8px 12px; border-radius:4px; font-size:.92rem; }
-  .panel { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px 16px; }
-  .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px 16px; margin-bottom:12px; }
-  .controls label { display:block; font-size:.9rem; }
+  .tabs { display:flex; flex-wrap:wrap; gap:4px; margin:20px 0 0; border-bottom:1px solid var(--border); }
+  .tabs button { margin:0; border:1px solid var(--border); border-bottom:0; border-radius:8px 8px 0 0; background:transparent; color:var(--muted); padding:8px 12px; }
+  .tabs button[aria-selected=true] { background:var(--card); color:var(--accent); border-color:var(--accent); font-weight:600; }
+  .panel { background:var(--card); border:1px solid var(--border); border-top:0; border-radius:0 0 8px 8px; padding:12px 16px 16px; }
+  .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px 16px; margin-bottom:8px; }
+  .controls label.r { display:block; font-size:.9rem; }
   .controls input[type=range] { width:100%; }
-  fieldset { border:0; padding:0; margin:0 0 12px; }
-  legend { font-size:.9rem; padding:0; }
-  fieldset label { margin-right:16px; }
+  fieldset { border:1px solid var(--border); border-radius:6px; padding:6px 10px; margin:0 0 8px; }
+  legend { font-size:.85rem; padding:0 4px; color:var(--muted); }
+  fieldset label { display:block; font-size:.92rem; }
   button { font:inherit; padding:6px 14px; border-radius:6px; border:1px solid var(--accent);
            background:transparent; color:var(--accent); cursor:pointer; margin-right:8px; }
-  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  select { font:inherit; padding:4px 6px; background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:6px; }
   svg { width:100%; height:auto; display:block; }
   svg text { fill:var(--fg); font-size:11px; font-family:inherit; }
   svg text.on { fill:var(--on-c); font-weight:600; }
-  .legend { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:.85rem; margin-top:8px; }
+  svg text.mk { font-size:13px; font-weight:700; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:.82rem; margin-top:8px; }
   .sw { display:inline-block; width:14px; height:14px; vertical-align:-2px; margin-right:4px; border-radius:3px; }
-  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  #summary { font-size:.95rem; margin:10px 0 0; font-weight:600; }
+  #desc { font-size:.92rem; margin:6px 0 0; }
+  ol#log { list-style:none; margin:6px 0 0; padding:8px 10px; max-height:190px; overflow:auto; font-size:.85rem; background:var(--bg); border:1px solid var(--border); border-radius:6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ol#log li { padding:1px 0; }
+  ol#log li.warn { color:var(--warn); } ol#log li.err { color:var(--err); } ol#log li.ok { color:var(--ok); } ol#log li.info { color:var(--muted); }
+  ol#log li.last { font-weight:700; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; }
   th, td { border:1px solid var(--border); padding:6px 8px; text-align:left; vertical-align:top; }
-  pre { overflow-x:auto; background:var(--card); border:1px solid var(--border); border-radius:6px; padding:12px; font-size:.85rem; }
+  .st-ok { color:var(--ok); font-weight:600; } .st-ng { color:var(--err); font-weight:600; }
+  pre { overflow-x:auto; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:12px; font-size:.84rem; margin:6px 0 0; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  #summary { font-size:.95rem; margin:8px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <p><a href="../../">&larr; 一覧へ戻る</a></p>
   <h1>コルーチンのタイムライン</h1>
-  <p class="lead">suspend は「スレッドを手放す待ち」、ブロッキングは「スレッドを抱えたままの待ち」。その違いを時間軸で見ます。</p>
-  <p class="note">これは<strong>説明用の簡易シミュレーション</strong>です。Kotlin の実際のスケジューラの挙動（スレッドの選び方、実行順序など）を再現するものではありません。事実として述べている点は、下の「ファクトチェック」で公式ドキュメントに照らしています。</p>
+  <p class="muted">「どのスレッドで、いつ中断し、いつ再開するか」「失敗とキャンセルがどう伝わるか」を、時間軸で追います。</p>
+  <p class="note">ここでの動きは、Kotlin 公式ドキュメントに書かれている規則（suspend でスレッドを手放す、親子の取り消しの伝播、<code>supervisorScope</code>、協調的キャンセル、Dispatcher のスレッド数）を実装した<strong>挙動モデル</strong>です。実際のスケジューラの内部（スレッドの選び方や実行順）の再現ではありません。確認できた規則と未確認の点は、下の「ファクトチェック」に分けて示しています。</p>
 
-  <h2>シミュレーション</h2>
-  <div class="panel">
-    <fieldset>
-      <legend>待ち方</legend>
-      <label><input type="radio" name="mode" value="suspend" checked> suspend（<code>delay</code> 相当）</label>
-      <label><input type="radio" name="mode" value="block"> ブロッキング（<code>Thread.sleep</code> 相当）</label>
-    </fieldset>
-    <div class="controls">
-      <label>スレッド数: <output id="o-th">2</output><input id="th" type="range" min="1" max="4" value="2"></label>
-      <label>コルーチン数: <output id="o-co">4</output><input id="co" type="range" min="2" max="6" value="4"></label>
-      <label>待ち時間（tick）: <output id="o-wait">6</output><input id="wait" type="range" min="2" max="10" value="6"></label>
-    </div>
+  <div class="tabs" role="tablist" aria-label="シナリオ">
+    <button type="button" role="tab" id="tab-0" aria-selected="true" aria-controls="panel">suspend と ブロッキング</button>
+    <button type="button" role="tab" id="tab-1" aria-selected="false" aria-controls="panel">構造化された並行性</button>
+    <button type="button" role="tab" id="tab-2" aria-selected="false" aria-controls="panel">逐次 と 並列</button>
+  </div>
+  <section class="panel" id="panel" role="tabpanel">
+    <div id="ctl"></div>
     <div>
       <button id="play" type="button">再生</button>
       <button id="reset" type="button">最初から</button>
+      <label class="muted" style="font-size:.9rem">速度
+        <select id="speed"><option value="500">ゆっくり</option><option value="250" selected>普通</option><option value="110">速い</option></select>
+      </label>
     </div>
-    <label style="display:block;margin-top:12px;font-size:.9rem">経過: <output id="o-cur">0</output> / <output id="o-total">0</output> tick
+    <label style="display:block;margin-top:10px;font-size:.9rem">経過: <output id="o-cur">0</output> / <output id="o-total">0</output> tick
       <input id="scrub" type="range" min="0" max="1" value="0" style="width:100%">
     </label>
-
-    <h3 style="font-size:1rem;margin:16px 0 4px">スレッドごとの実行</h3>
-    <svg id="svg-th" role="img" aria-label="スレッドごとの実行区間を示すタイムライン"></svg>
-    <h3 style="font-size:1rem;margin:16px 0 4px">コルーチンごとの状態</h3>
-    <svg id="svg-co" role="img" aria-label="コルーチンごとの状態（実行、待機、スレッド待ち）を示すタイムライン"></svg>
-    <div class="legend" aria-hidden="true">
-      <span><span class="sw" style="background:var(--c0)"></span>実行中（CPU作業）</span>
-      <span><span class="sw" style="background:var(--c0);opacity:.35;border:1px dashed var(--fg)"></span>スレッドを抱えて待機（ブロック）</span>
-      <span><span class="sw" style="background:var(--queue)"></span>スレッド待ち</span>
-      <span><span class="sw" style="background:var(--muted);height:4px;vertical-align:3px"></span>suspend 中（スレッドなし）</span>
-    </div>
     <p id="summary" aria-live="polite"></p>
-  </div>
-  <p class="muted" style="font-size:.9rem">各コルーチンは「作業2tick → 待ち → 作業2tick」の順に動きます。スレッドは空いた順にFIFOで割り当てるため、suspend から戻ったコルーチンは、前と別のスレッドで再開することがあります（このシミュレーション上の挙動です）。</p>
+    <p id="desc"></p>
 
-  <h2>コードで書くと</h2>
-<pre><code>// suspend: 待っている間、スレッドは他のコルーチンが使える
-launch { work(); delay(1000); work() }
+    <div id="wrap-th">
+      <h3>スレッドごとの実行</h3>
+      <svg id="svg-th" role="img" aria-label="スレッドごとの実行区間を示すタイムライン"></svg>
+    </div>
+    <h3>コルーチンごとの状態（インデントは親子関係）</h3>
+    <svg id="svg-co" role="img" aria-label="コルーチンごとの状態を示すタイムライン。親子関係はインデントで表す"></svg>
+    <div class="legend" aria-hidden="true">
+      <span><span class="sw" style="background:var(--c0)"></span>実行中</span>
+      <span><span class="sw" style="background:var(--c0);opacity:.35;border:1px dashed var(--fg)"></span>スレッドを抱えて待機</span>
+      <span><span class="sw" style="background:var(--queue)"></span>スレッド待ち</span>
+      <span><span class="sw" style="background:var(--muted);height:4px;vertical-align:3px"></span>suspend 中</span>
+      <span><span class="sw" style="background:var(--muted);height:2px;vertical-align:4px"></span>子の完了待ち</span>
+      <span><span class="sw" style="background:var(--warn);height:3px;vertical-align:4px"></span>取り消し要求済み（まだ止まっていない）</span>
+      <span>✓ 完了 / ✕ 例外 / ⊘ キャンセル</span>
+    </div>
 
-// ブロッキング: 待っている間、スレッドを占有し続ける
-launch { work(); Thread.sleep(1000); work() }</code></pre>
+    <h3>イベントログ</h3>
+    <ol id="log" aria-label="イベントログ"></ol>
+    <h3>コードで書くと</h3>
+    <pre><code id="code"></code></pre>
+  </section>
 
   <h2>ファクトチェック</h2>
-  <p class="muted" style="font-size:.9rem">公式ドキュメントで確認した内容と、確認できていない内容を分けて示します（確認日: 2026-11-28）。</p>
+  <p class="muted" style="font-size:.9rem">公式ドキュメントで確認した内容と、確認できていない内容を分けています（確認日: 2026-11-28）。</p>
   <table>
-    <thead><tr><th>主張</th><th>状態</th><th>出典</th></tr></thead>
+    <thead><tr><th>主張・規則</th><th>状態</th><th>出典・備考</th></tr></thead>
     <tbody>
-      <tr><td>コルーチンが suspend すると、スレッドはブロックされず他の処理に使える</td><td>確認済み</td>
+      <tr><td>suspend 中、スレッドはブロックされず他の処理に使える</td><td class="st-ok">確認済み</td>
           <td><a href="https://kotlinlang.org/docs/coroutines-basics.html">Coroutines basics</a></td></tr>
-      <tr><td><code>Dispatchers.Default</code> はCPUコア数と同数まで（最小2）のスレッドを使う</td><td>確認済み</td>
+      <tr><td><code>Dispatchers.Default</code> はコア数と同数まで（最小2）のスレッドを使う</td><td class="st-ok">確認済み</td>
           <td><a href="https://kotlinlang.org/docs/coroutine-context-and-dispatchers.html">Coroutine context and dispatchers</a></td></tr>
-      <tr><td><code>Dispatchers.IO</code> の既定上限は「64 とコア数の大きい方」で、Default とスレッドを共有する</td><td>確認済み</td>
+      <tr><td><code>Dispatchers.IO</code> の既定上限は「64 とコア数の大きい方」</td><td class="st-ok">確認済み</td>
           <td><a href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-dispatchers/-i-o.html">Dispatchers.IO (API)</a></td></tr>
-      <tr><td>親が失敗またはキャンセルされると、子は再帰的にキャンセルされる</td><td>確認済み</td>
+      <tr><td>IO は Default とスレッドを共有する</td><td class="st-ok">確認済み</td>
+          <td>同上。このページの図では IO を独立したプールとして描いており、<strong>単純化</strong>です。</td></tr>
+      <tr><td>親は子の完了を待つ。親が失敗・キャンセルされると子は再帰的にキャンセルされる</td><td class="st-ok">確認済み</td>
           <td><a href="https://kotlinlang.org/docs/coroutines-basics.html">Coroutines basics</a></td></tr>
-      <tr><td>キャンセルは協調的で、<code>delay</code> などの suspend 関数が中断点になる</td><td>確認済み</td>
+      <tr><td>子が例外（CancellationException 以外）で失敗すると親が取り消され、その親が他の子を取り消す。この動作は上書きできない</td><td class="st-ok">確認済み</td>
+          <td><a href="https://kotlinlang.org/docs/exception-handling.html">Exception handling</a></td></tr>
+      <tr><td>子を <code>cancel</code> しても親は取り消されない</td><td class="st-ok">確認済み</td>
+          <td>同上</td></tr>
+      <tr><td><code>supervisorScope</code> では子の失敗が親や他の子に伝わらない。各子が自分で例外を処理する</td><td class="st-ok">確認済み</td>
+          <td>同上</td></tr>
+      <tr><td>キャンセルは協調的で、<code>delay</code> など suspend 関数や <code>isActive</code>／<code>ensureActive()</code> の確認が中断点になる</td><td class="st-ok">確認済み</td>
           <td><a href="https://kotlinlang.org/docs/coroutines-cancellation.html">Cancellation and timeouts</a></td></tr>
-      <tr><td>suspend から戻ったコルーチンが、どのスレッドで再開されるか</td><td>未確認</td>
-          <td>今回読んだ範囲では記述を確認できていません。上の図はシミュレーション上の挙動で、実際の保証ではありません。</td></tr>
-      <tr><td>この図の tick 数やスレッド割り当て</td><td>非該当</td>
-          <td>説明用のモデルであり、実測値ではありません。</td></tr>
+      <tr><td><code>async</code> の例外は <code>Deferred</code> に保持され、<code>await</code> で取り出す。<code>await</code> は結果が出るまで suspend する</td><td class="st-ok">確認済み</td>
+          <td><a href="https://kotlinlang.org/docs/exception-handling.html">Exception handling</a>、<a href="https://kotlinlang.org/docs/coroutines-basics.html">basics</a>。このページでは例外側は描いていません。</td></tr>
+      <tr><td><code>Thread.sleep</code> 中はキャンセルを検知できない</td><td class="st-ng">明示記述は未確認</td>
+          <td>「協調的（suspend するか明示的に確認したときだけ反応）」という記述からの<strong>推論</strong>です。</td></tr>
+      <tr><td>suspend から戻ったコルーチンがどのスレッドで再開するか</td><td class="st-ng">未確認</td>
+          <td>今回読んだ範囲に記述なし。図は「空いたスレッドへFIFOで割り当てる」というモデルです。</td></tr>
+      <tr><td>通常の scope で <code>async</code> が失敗したとき親が取り消される関係</td><td class="st-ng">未確認</td>
+          <td>今回読んだページでは明示されておらず、このページでは主張していません。</td></tr>
+      <tr><td>図の tick 数・並び順</td><td class="st-ng">非該当</td>
+          <td>モデル上の値であり、実測値ではありません。</td></tr>
     </tbody>
   </table>
 </main>
-
-<noscript><p style="max-width:720px;margin:0 auto;padding:0 16px 32px">JavaScript を有効にすると、シミュレーションが動きます。</p></noscript>
+<noscript><p style="max-width:760px;margin:0 auto;padding:0 16px 32px">JavaScript を有効にすると、シミュレーションが動きます。</p></noscript>
 
 <script>
 (function () {
-  var WORK1 = 2, WORK2 = 2, NAMES = 'ABCDEF';
+  'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var timer = null;
 
-  function simulate(nTh, nCo, waitDur, mode) {
-    var co = [], ready = [], i, k, t = 0, finished = 0;
-    for (i = 0; i < nCo; i++) {
-      co.push({ si: 0, rem: WORK1, st: 'ready', wake: 0,
-                steps: [{ t: 'work', d: WORK1 }, { t: 'wait', d: waitDur }, { t: 'work', d: WORK2 }] });
-      ready.push(i);
-    }
-    var threads = [], cells = [], states = [];
+  /* ---------- 挙動モデル（離散時間） ---------- */
+  function run(spec) {
+    var nTh = spec.nTh, cs = [], byName = {}, ready = [], threads = [], cells = [], states = [], marks = [], log = [], t = 0, k;
     for (k = 0; k < nTh; k++) threads.push(-1);
-    while (finished < nCo && t < 500) {
-      co.forEach(function (c, id) { if (c.st === 'susp' && c.wake <= t) { c.st = 'ready'; ready.push(id); } });
-      for (k = 0; k < nTh; k++) {
-        if (threads[k] === -1 && ready.length) { var id = ready.shift(); threads[k] = id; co[id].st = 'run'; }
+    spec.co.forEach(function (d, i) {
+      var c = { i: i, name: d.name, label: d.label || d.name, col: d.col, parent: d.parent == null ? -1 : d.parent,
+                sup: !!d.sup, ops: d.ops, pc: 0, rem: 0, st: 'new', wake: 0, cr: false, cause: null, pend: null,
+                term: null, th: -1, kids: [], depth: 0 };
+      if (c.parent >= 0) { c.depth = cs[c.parent].depth + 1; cs[c.parent].kids.push(i); }
+      cs.push(c); byName[d.name] = c;
+    });
+    function L(tm, msg, kind) { log.push({ t: tm, msg: msg, kind: kind || '' }); }
+    function release(c) { if (c.th >= 0) { threads[c.th] = -1; c.th = -1; } }
+    function kidsTerm(c) { return c.kids.every(function (j) { return cs[j].term; }); }
+    function finish(c, type, tm) {
+      c.term = type; c.st = type; release(c);
+      if (type === 'never') return;
+      marks.push({ t: tm, i: c.i, type: type });
+      L(tm, c.name + (type === 'done' ? ' が完了' : type === 'failed' ? ' が例外で終了' : ' がキャンセルされて終了'),
+        type === 'done' ? 'ok' : type === 'failed' ? 'err' : 'warn');
+    }
+    function cancel(c, tm, why, cause) {
+      if (c.term || c.cr || c.st === 'finishing') return;
+      if (c.st === 'new') { c.cr = true; finish(c, 'never', tm); return; }
+      c.cr = true; if (cause) c.cause = cause;
+      L(tm, c.name + ' に取り消しが要求された（' + why + '）', 'warn');
+      c.kids.forEach(function (j) { cancel(cs[j], tm, '親の取り消しが伝播'); });
+      if (c.st === 'susp' || c.st === 'waitkids' || c.st === 'ready') {
+        if (c.st === 'ready') { var ix = ready.indexOf(c.i); if (ix >= 0) ready.splice(ix, 1); }
+        c.pend = c.cause ? 'failed' : 'cancelled'; c.st = 'finishing'; release(c);
       }
-      states.push(co.map(function (c) {
-        if (c.st === 'done') return 'done';
-        if (c.st === 'run') return c.steps[c.si].t === 'wait' ? 'block' : 'run';
-        return c.st === 'ready' ? 'queue' : 'susp';
-      }));
-      for (k = 0; k < nTh; k++) {
-        var cid = threads[k];
-        if (cid === -1) continue;
-        var c = co[cid], step = c.steps[c.si];
-        cells.push({ t: t, th: k, c: cid, kind: step.t === 'wait' ? 'block' : 'run' });
-        c.rem--;
-        if (c.rem === 0) {
-          c.si++;
-          if (c.si >= c.steps.length) { c.st = 'done'; threads[k] = -1; finished++; }
-          else if (c.steps[c.si].t === 'wait' && mode === 'suspend') {
-            c.wake = t + 1 + c.steps[c.si].d;
-            c.si++; c.rem = c.steps[c.si].d; c.st = 'susp'; threads[k] = -1;
-          } else { c.rem = c.steps[c.si].d; }
+    }
+    function observe(c, tm) {
+      L(tm, c.name + ' が中断点で取り消しを検知', 'warn');
+      c.pend = c.cause ? 'failed' : 'cancelled'; c.st = 'finishing'; release(c);
+    }
+    function doFail(c, tm) {
+      L(tm, c.name + ' が例外を投げた', 'err');
+      c.pend = 'failed'; c.st = 'finishing'; release(c);
+      c.kids.forEach(function (j) { cancel(cs[j], tm, c.name + ' の失敗'); });
+      var p = c.parent >= 0 ? cs[c.parent] : null;
+      if (!p) L(tm, '例外が呼び出し元へ伝わる（' + c.name + '）', 'info');
+      else if (p.sup) L(tm, p.name + ' は supervisorScope: ' + c.name + ' の失敗は ' + p.name + ' にも兄弟にも伝わらない', 'info');
+      else cancel(p, tm, c.name + ' の例外が伝播', c);
+    }
+    function settle(c, tb) {
+      for (;;) {
+        if (c.st !== 'run') return;
+        var op = c.ops[c.pc];
+        if (!op) {
+          if (!kidsTerm(c)) { c.st = 'waitkids'; release(c); return; }
+          if (c.cr) { c.pend = c.cause ? 'failed' : 'cancelled'; c.st = 'finishing'; release(c); return; }
+          finish(c, 'done', tb); return;
         }
+        if (op.k === 'launch') {
+          op.kids.forEach(function (n) { var kk = byName[n]; if (kk.st === 'new' && !kk.term) { kk.st = 'ready'; ready.push(kk.i); } });
+          L(tb, c.name + ' が ' + op.kids.join(', ') + ' を launch', 'info'); c.pc++; continue;
+        }
+        if (op.k === 'delay') {
+          if (c.cr) { observe(c, tb); return; }
+          c.wake = tb + op.d; c.st = 'susp'; release(c); c.pc++; return;
+        }
+        if (op.k === 'fail') { doFail(c, tb); return; }
+        if (op.checks && c.cr) { observe(c, tb); return; }
+        if (c.rem <= 0) c.rem = op.d;
+        return;
       }
+    }
+    function finalize(tm) {
+      var ch;
+      do {
+        ch = false;
+        cs.forEach(function (c) {
+          if (c.term) return;
+          if ((c.st === 'waitkids' || c.st === 'finishing') && kidsTerm(c)) {
+            finish(c, c.st === 'finishing' ? c.pend : 'done', tm); ch = true;
+          }
+        });
+      } while (ch);
+    }
+    function lab(c) {
+      if (c.term) return 'end';
+      switch (c.st) {
+        case 'new': return 'none';
+        case 'ready': return 'queue';
+        case 'run': return c.ops[c.pc] && c.ops[c.pc].k === 'sleep' ? 'block' : 'run';
+        case 'susp': return 'susp';
+        default: return 'wait';
+      }
+    }
+    cs.forEach(function (c) { if (c.parent < 0) { c.st = 'ready'; ready.push(c.i); } });
+    while (t < 300) {
+      cs.forEach(function (c) { if (c.st === 'susp' && c.wake <= t) { c.st = 'ready'; ready.push(c.i); } });
+      (spec.cancels || []).forEach(function (e) { if (e.t === t) cancel(byName[e.name], t, 'cancel() が呼ばれた'); });
+      finalize(t);
+      var prog;
+      do {
+        prog = false;
+        for (k = 0; k < nTh; k++) {
+          while (threads[k] === -1 && ready.length) {
+            var id = ready.shift(), c = cs[id];
+            if (c.st !== 'ready') continue;
+            c.st = 'run'; c.th = k; threads[k] = id; prog = true; settle(c, t);
+          }
+        }
+        finalize(t);
+      } while (prog && ready.length);
+      if (cs.every(function (c) { return c.term; })) break;
+      states.push(cs.map(function (c) { return { s: lab(c), cr: c.cr && !c.term }; }));
+      for (k = 0; k < nTh; k++) {
+        if (threads[k] === -1) continue;
+        var cc = cs[threads[k]], op = cc.ops[cc.pc];
+        cells.push({ t: t, th: k, c: cc.i, kind: op.k === 'sleep' ? 'block' : 'run' });
+        cc.rem--;
+        if (cc.rem <= 0) { cc.rem = 0; cc.pc++; settle(cc, t + 1); }
+        else if (op.checks && cc.cr) observe(cc, t + 1);
+      }
+      finalize(t + 1);
       t++;
     }
-    return { total: t, cells: cells, states: states, nTh: nTh, nCo: nCo };
+    var lanes = 1; cells.forEach(function (c) { if (c.th + 1 > lanes) lanes = c.th + 1; });
+    return { total: t, cells: cells, states: states, marks: marks, log: log, lanes: lanes,
+             cs: cs.map(function (c) { return { label: c.label, name: c.name, depth: c.depth, col: c.col }; }) };
   }
 
-  var NS = 'http://www.w3.org/2000/svg';
+  /* ---------- 描画 ---------- */
+  var NS = 'http://www.w3.org/2000/svg', W = 760, LABEL = 132, LANE = 24, GAP = 4;
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
     for (var a in attrs) e.setAttribute(a, attrs[a]);
     if (parent) parent.appendChild(e);
     return e;
   }
-
-  var W = 720, LABEL = 64, LANE = 26, GAP = 4;
-
-  function drawCell(svg, x, y, w, h, c, kind) {
-    var r = el('rect', { x: x, y: y, width: w, height: h, rx: 3, fill: 'var(--c' + c + ')' }, svg);
-    if (kind === 'block') {
-      r.setAttribute('fill-opacity', '.35');
-      r.setAttribute('stroke', 'var(--fg)'); r.setAttribute('stroke-dasharray', '3 2'); r.setAttribute('stroke-width', '1');
-    } else if (w >= 12) {
-      var tx = el('text', { x: x + w / 2, y: y + h / 2 + 4, 'text-anchor': 'middle', 'class': 'on' }, svg);
-      tx.textContent = NAMES[c];
-    }
+  function colv(c) { return 'var(--c' + c + ')'; }
+  function drawCell(svg, x, y, w, h, col, kind, text) {
+    var r = el('rect', { x: x, y: y, width: Math.max(w, 1), height: h, rx: 3, fill: colv(col) }, svg);
+    if (kind === 'block') { r.setAttribute('fill-opacity', '.35'); r.setAttribute('stroke', 'var(--fg)'); r.setAttribute('stroke-dasharray', '3 2'); }
+    else if (w >= 12 && text) el('text', { x: x + w / 2, y: y + h / 2 + 4, 'text-anchor': 'middle', 'class': 'on' }, svg).textContent = text;
   }
+  var MK = { done: '✓', failed: '✕', cancelled: '⊘' };
 
-  function render(sim, cur) {
-    var tw = (W - LABEL - 8) / Math.max(sim.total, 1);
+  function render(S, cur, showThreads) {
+    var tw = (W - LABEL - 14) / Math.max(S.total, 1), i, t, k;
     var svgT = $('svg-th'), svgC = $('svg-co');
+    $('wrap-th').style.display = showThreads ? '' : 'none';
     svgT.textContent = ''; svgC.textContent = '';
-    var hT = sim.nTh * (LANE + GAP) + 18, hC = sim.nCo * (LANE + GAP) + 18;
-    svgT.setAttribute('viewBox', '0 0 ' + W + ' ' + hT);
-    svgC.setAttribute('viewBox', '0 0 ' + W + ' ' + hC);
-    var k, i, t;
-    for (k = 0; k < sim.nTh; k++) {
-      var y = k * (LANE + GAP);
-      el('rect', { x: LABEL, y: y, width: W - LABEL - 8, height: LANE, rx: 3, fill: 'var(--queue)', 'fill-opacity': '.4' }, svgT);
-      el('text', { x: 4, y: y + LANE / 2 + 4 }, svgT).textContent = 'スレッド' + (k + 1);
+    var hT = S.lanes * (LANE + GAP) + 18, hC = S.cs.length * (LANE + GAP) + 18;
+    svgT.setAttribute('viewBox', '0 0 ' + W + ' ' + hT); svgC.setAttribute('viewBox', '0 0 ' + W + ' ' + hC);
+    for (k = 0; k < S.lanes; k++) {
+      el('rect', { x: LABEL, y: k * (LANE + GAP), width: W - LABEL - 8, height: LANE, rx: 3, fill: 'var(--queue)', 'fill-opacity': '.4' }, svgT);
+      el('text', { x: 4, y: k * (LANE + GAP) + LANE / 2 + 4 }, svgT).textContent = 'スレッド' + (k + 1);
     }
-    sim.cells.forEach(function (c) {
-      if (c.t < cur) drawCell(svgT, LABEL + c.t * tw, c.th * (LANE + GAP), tw - 1, LANE, c.c, c.kind);
+    S.cells.forEach(function (c) {
+      if (c.t < cur) drawCell(svgT, LABEL + c.t * tw, c.th * (LANE + GAP), tw - 1, LANE, S.cs[c.c].col, c.kind, S.cs[c.c].name);
     });
-    for (i = 0; i < sim.nCo; i++) {
-      var yy = i * (LANE + GAP);
-      el('text', { x: 4, y: yy + LANE / 2 + 4 }, svgC).textContent = 'コルーチン' + NAMES[i];
-    }
-    for (t = 0; t < cur && t < sim.states.length; t++) {
-      for (i = 0; i < sim.nCo; i++) {
-        var s = sim.states[t][i], x = LABEL + t * tw, y2 = i * (LANE + GAP);
-        if (s === 'run' || s === 'block') drawCell(svgC, x, y2, tw - 1, LANE, i, s);
-        else if (s === 'queue') el('rect', { x: x, y: y2, width: tw - 1, height: LANE, rx: 3, fill: 'var(--queue)' }, svgC);
-        else if (s === 'susp') el('rect', { x: x, y: y2 + LANE / 2 - 2, width: tw - 1, height: 4, fill: 'var(--muted)' }, svgC);
+    S.cs.forEach(function (c, n) {
+      el('text', { x: 4 + c.depth * 12, y: n * (LANE + GAP) + LANE / 2 + 4 }, svgC).textContent = c.label;
+    });
+    for (t = 0; t < cur && t < S.states.length; t++) {
+      for (i = 0; i < S.cs.length; i++) {
+        var s = S.states[t][i], x = LABEL + t * tw, y = i * (LANE + GAP), col = S.cs[i].col;
+        if (s.s === 'run' || s.s === 'block') drawCell(svgC, x, y, tw - 1, LANE, col, s.s, S.cs[i].name);
+        else if (s.s === 'queue') el('rect', { x: x, y: y, width: tw - 1, height: LANE, rx: 3, fill: 'var(--queue)' }, svgC);
+        else if (s.s === 'susp') el('rect', { x: x, y: y + LANE / 2 - 2, width: tw - 1, height: 4, fill: 'var(--muted)' }, svgC);
+        else if (s.s === 'wait') el('rect', { x: x, y: y + LANE / 2 - 1, width: tw - 1, height: 2, fill: 'var(--muted)' }, svgC);
+        if (s.cr && s.s !== 'none') el('rect', { x: x, y: y - 3, width: tw - 1, height: 3, fill: 'var(--warn)' }, svgC);
       }
     }
-    [svgT, svgC].forEach(function (svg, n) {
-      var h = n === 0 ? hT : hC;
-      for (t = 0; t <= sim.total; t += 5) {
-        el('text', { x: LABEL + t * tw, y: h - 4, 'text-anchor': 'middle', 'fill-opacity': '.7' }, svg).textContent = t;
-      }
-      if (cur > 0 && cur < sim.total) el('line', { x1: LABEL + cur * tw, x2: LABEL + cur * tw, y1: 0, y2: h - 14, stroke: 'var(--accent)', 'stroke-width': 2 }, svg);
+    S.marks.forEach(function (m) {
+      if (m.t > cur) return;
+      var cx = LABEL + m.t * tw, cy = m.i * (LANE + GAP) + LANE / 2;
+      el('circle', { cx: cx, cy: cy, r: 9, fill: 'var(--card)', stroke: 'var(--fg)', 'stroke-width': 1 }, svgC);
+      el('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'class': 'mk',
+                   fill: m.type === 'done' ? 'var(--ok)' : m.type === 'failed' ? 'var(--err)' : 'var(--warn)' }, svgC).textContent = MK[m.type];
     });
+    [[svgT, hT], [svgC, hC]].forEach(function (p) {
+      for (t = 0; t <= S.total; t += 5) el('text', { x: LABEL + t * tw, y: p[1] - 4, 'text-anchor': 'middle', 'fill-opacity': '.7' }, p[0]).textContent = t;
+      if (cur > 0 && cur < S.total) el('line', { x1: LABEL + cur * tw, x2: LABEL + cur * tw, y1: 0, y2: p[1] - 14, stroke: 'var(--accent)', 'stroke-width': 2 }, p[0]);
+    });
+    var ol = $('log'); ol.textContent = '';
+    var shown = S.log.filter(function (e) { return e.t <= cur; });
+    shown.forEach(function (e, n) {
+      var li = document.createElement('li'); li.className = e.kind + (n === shown.length - 1 ? ' last' : '');
+      li.textContent = 't=' + e.t + '  ' + e.msg; ol.appendChild(li);
+    });
+    ol.scrollTop = ol.scrollHeight;
   }
 
-  function params() {
-    return { nTh: +$('th').value, nCo: +$('co').value, wait: +$('wait').value,
-             mode: document.querySelector('input[name=mode]:checked').value };
+  /* ---------- シナリオ ---------- */
+  function val(name) { var e = document.querySelector('input[name=' + name + ']:checked'); return e ? e.value : ''; }
+  function num(id) { return +$(id).value; }
+  function radios(name, legend, items) {
+    return '<fieldset><legend>' + legend + '</legend>' + items.map(function (it, n) {
+      return '<label><input type="radio" name="' + name + '" value="' + it[0] + '"' + (n === 0 ? ' checked' : '') + '> ' + it[1] + '</label>';
+    }).join('') + '</fieldset>';
   }
+  function range(id, label, min, max, v) {
+    return '<label class="r">' + label + ': <output id="o-' + id + '">' + v + '</output><input id="' + id + '" type="range" min="' + min + '" max="' + max + '" value="' + v + '"></label>';
+  }
+  var LET = 'ABCDEFGH';
+  function kid(n, ops, col) { return { name: n, label: '子' + n, col: col, parent: 0, ops: ops }; }
 
-  var sim = null;
-  function rebuild(resetCur) {
-    var p = params();
-    $('o-th').textContent = p.nTh; $('o-co').textContent = p.nCo; $('o-wait').textContent = p.wait;
-    sim = simulate(p.nTh, p.nCo, p.wait, p.mode);
-    var other = simulate(p.nTh, p.nCo, p.wait, p.mode === 'suspend' ? 'block' : 'suspend');
-    var sus = p.mode === 'suspend' ? sim : other, blk = p.mode === 'suspend' ? other : sim;
-    var blocked = sim.cells.filter(function (c) { return c.kind === 'block'; }).length;
-    $('summary').textContent = '完了まで: suspend ' + sus.total + ' tick / ブロッキング ' + blk.total +
-      ' tick。現在の設定で、待ちのためにスレッドを占有した時間は合計 ' + blocked + ' tick です。';
-    $('scrub').max = sim.total; $('o-total').textContent = sim.total;
-    if (resetCur) { $('scrub').value = 0; }
+  var TABS = [
+    { /* 1: suspend と ブロッキング */
+      controls: function () {
+        return radios('mode', '待ち方', [['suspend', 'suspend（<code>delay</code>）'], ['block', 'ブロッキング（<code>Thread.sleep</code>）']]) +
+          radios('disp', 'Dispatcher', [['default', '<code>Dispatchers.Default</code>（コア数連動・最小2）'], ['io', '<code>Dispatchers.IO</code>（上限 64）'], ['single', '単一スレッド（比較用）']]) +
+          '<div class="controls">' + range('cores', 'CPUコア数（Default のみ）', 1, 8, 2) + range('co', 'コルーチン数', 2, 8, 4) + range('wait', '待ち時間（tick）', 2, 10, 6) + '</div>';
+      },
+      build: function () {
+        var mode = val('mode'), disp = val('disp'), cores = num('cores'), nco = num('co'), wait = num('wait');
+        var nTh = disp === 'default' ? Math.max(2, cores) : disp === 'io' ? Math.max(64, cores) : 1;
+        var names = []; for (var i = 0; i < nco; i++) names.push(LET[i]);
+        function mk(m) {
+          var co = [{ name: 'P', label: 'P（親）', col: 'p', parent: null, ops: [{ k: 'launch', kids: names }] }];
+          names.forEach(function (n, j) { co.push(kid(n, [{ k: 'work', d: 2 }, { k: m === 'suspend' ? 'delay' : 'sleep', d: wait }, { k: 'work', d: 2 }], j)); });
+          return run({ nTh: nTh, co: co });
+        }
+        var S = mk(mode), A = mk('suspend'), B = mk('block');
+        var blocked = S.cells.filter(function (c) { return c.kind === 'block'; }).length;
+        var dn = disp === 'default' ? 'Default' : disp === 'io' ? 'IO' : '単一';
+        var dispNote = disp === 'default' ? 'Default は「コア数と同数（最小2）」のスレッドを使う。' :
+          disp === 'io' ? 'IO の既定上限は「64 とコア数の大きい方」。コルーチンが64以下なら、待ちを抱えても詰まらない。' : '1本のスレッドで全コルーチンを動かす。';
+        return { S: S, threads: true,
+          summary: '完了まで: suspend ' + A.total + ' tick / ブロッキング ' + B.total + ' tick（' + dn + '、スレッド上限 ' + nTh + ' 本）。この設定で待ちのためにスレッドを占有した時間: ' + blocked + ' tick',
+          desc: dispNote + '待ち時間が長く、コルーチン数がスレッド数を上回るほど、ブロッキングとの差が広がる。（IO は Default とスレッドを共有するが、図では別プールとして単純化している）',
+          code: '// 各子コルーチン（親 P が launch）\n' + (mode === 'suspend'
+            ? 'launch(Dispatchers.' + (disp === 'io' ? 'IO' : 'Default') + ') {\n    work()\n    delay(' + wait + '_000)     // suspend: スレッドを手放す\n    work()\n}'
+            : 'launch(Dispatchers.' + (disp === 'io' ? 'IO' : 'Default') + ') {\n    work()\n    Thread.sleep(' + wait + '_000) // ブロッキング: スレッドを抱えたまま待つ\n    work()\n}') +
+            (disp === 'single' ? '\n// 単一スレッドの Dispatcher を使った場合のイメージ' : '') };
+      }
+    },
+    { /* 2: 構造化された並行性 */
+      controls: function () {
+        return radios('sc', 'シナリオ', [
+          ['s1', '正常終了（親は子の完了を待つ）'],
+          ['s2', '子Bが例外（通常の scope）'],
+          ['s3', '子Bが例外（<code>supervisorScope</code>）'],
+          ['s4', '親Pをキャンセル（t=3）'],
+          ['s5', '子Bだけキャンセル（t=3）'],
+          ['s6', '協調的キャンセル: 中断点の有無（t=3 に取り消し）']]);
+      },
+      build: function () {
+        var sc = val('sc'), kidOps = function () { return [{ k: 'work', d: 2 }, { k: 'delay', d: 3 }, { k: 'work', d: 2 }]; };
+        var co, cancels = [], desc, code, summary;
+        var base = function (sup) {
+          return [{ name: 'P', label: 'P（親 scope）', col: 'p', parent: null, sup: sup, ops: [{ k: 'launch', kids: ['A', 'B', 'C'] }] },
+                  kid('A', kidOps(), 0), kid('B', kidOps(), 1), kid('C', kidOps(), 2)];
+        };
+        var failB = function () { return [{ k: 'work', d: 2 }, { k: 'delay', d: 2 }, { k: 'fail' }]; };
+        if (sc === 's1') {
+          co = base(false);
+          desc = '親は子がすべて終わるまで終わらない。（公式: A parent coroutine waits for its children to complete before it finishes.）';
+          code = 'coroutineScope {            // 親 P\n    launch { /* A */ work(); delay(3_000); work() }\n    launch { /* B */ work(); delay(3_000); work() }\n    launch { /* C */ work(); delay(3_000); work() }\n}   // 全員の完了後にここへ戻る';
+        } else if (sc === 's2') {
+          co = base(false); co[2].ops = failB();
+          desc = '子の例外は親を取り消し、親が他の子（A と C）を取り消す。この伝播は上書きできない。（公式: Exception handling）';
+          code = 'coroutineScope {\n    launch { /* A */ work(); delay(3_000); work() }\n    launch { /* B */ work(); delay(2_000); throw IOException() }\n    launch { /* C */ work(); delay(3_000); work() }\n}   // B の例外で P・A・C が取り消され、例外が呼び出し元へ';
+        } else if (sc === 's3') {
+          co = base(true); co[2].ops = failB();
+          desc = 'supervisorScope では子の失敗が親にも兄弟にも伝わらない。各子が自分で例外を処理する必要がある。（公式: Exception handling）';
+          code = 'supervisorScope {\n    launch { /* A */ work(); delay(3_000); work() }\n    launch { /* B */ work(); delay(2_000); throw IOException() } // B だけ失敗\n    launch { /* C */ work(); delay(3_000); work() }\n}';
+        } else if (sc === 's4') {
+          co = base(false); cancels = [{ t: 3, name: 'P' }];
+          desc = '親をキャンセルすると、子は再帰的にキャンセルされる。子が suspend 中なら、その場で中断される。（公式: Coroutines basics）';
+          code = 'val parent = launch {\n    launch { /* A */ work(); delay(3_000); work() }\n    launch { /* B */ work(); delay(3_000); work() }\n    launch { /* C */ work(); delay(3_000); work() }\n}\ndelay(3)\nparent.cancel()   // A・B・C も取り消される';
+        } else if (sc === 's5') {
+          co = base(false); cancels = [{ t: 3, name: 'B' }];
+          desc = '子を cancel しても、親は取り消されない。兄弟も続行する。（公式: Exception handling）';
+          code = 'coroutineScope {\n    launch { /* A */ work(); delay(3_000); work() }\n    val b = launch { /* B */ work(); delay(3_000); work() }\n    launch { /* C */ work(); delay(3_000); work() }\n    delay(3)\n    b.cancel()   // B だけ止まる。P・A・C は続く\n}';
+        } else {
+          co = [{ name: 'P', label: 'P（親 scope）', col: 'p', parent: null, ops: [{ k: 'launch', kids: ['X', 'Y'] }] },
+                { name: 'X', label: 'X 中断点なし', col: 0, parent: 0, ops: [{ k: 'work', d: 6 }, { k: 'delay', d: 1 }, { k: 'work', d: 1 }] },
+                { name: 'Y', label: 'Y 毎回 isActive 確認', col: 1, parent: 0, ops: [] }];
+          for (var q = 0; q < 8; q++) co[2].ops.push({ k: 'work', d: 1, checks: true });
+          cancels = [{ t: 3, name: 'P' }];
+          desc = 'キャンセルは協調的。中断点（suspend 関数や isActive/ensureActive の確認）に来るまで、コルーチンは止まらない。X は重い処理を終えて delay に着いた時点で初めて止まる。（公式: Cancellation and timeouts）';
+          code = 'launch { /* X */\n    heavyLoopWithoutChecks()   // 中断点なし: キャンセルされても最後まで走る\n    delay(1_000)               // ここで初めて CancellationException\n}\nlaunch { /* Y */\n    repeat(8) { ensureActive(); step() }  // 毎回確認するので、すぐ止まる\n}';
+        }
+        var S = run({ nTh: 4, co: co, cancels: cancels });
+        var fin = {}; S.marks.forEach(function (m) { fin[S.cs[m.i].name] = m.type; });
+        var jp = { done: '完了', failed: '例外', cancelled: 'キャンセル' };
+        summary = '結果: ' + S.cs.map(function (c) { return c.name + '=' + (jp[fin[c.name]] || '—'); }).join('、') + '（' + S.total + ' tick）';
+        return { S: S, threads: false, summary: summary, desc: desc, code: code };
+      }
+    },
+    { /* 3: 逐次と並列 */
+      controls: function () {
+        return radios('par', '書き方', [['seq', '逐次（A の後に B）'], ['par', '並列（<code>async</code> で A と B を同時に）']]) +
+          '<div class="controls">' + range('th3', 'スレッド数', 1, 4, 2) + '</div>';
+      },
+      build: function () {
+        var par = val('par'), th = num('th3');
+        function mk(p) {
+          var co = p === 'seq'
+            ? [{ name: 'M', label: 'main', col: 0, parent: null, ops: [{ k: 'work', d: 1 }, { k: 'delay', d: 3 }, { k: 'work', d: 1 }, { k: 'delay', d: 3 }, { k: 'work', d: 1 }] }]
+            : [{ name: 'P', label: 'P（親 scope）', col: 'p', parent: null, ops: [{ k: 'launch', kids: ['A', 'B'] }] },
+               kid('A', [{ k: 'work', d: 1 }, { k: 'delay', d: 3 }, { k: 'work', d: 1 }], 0),
+               kid('B', [{ k: 'work', d: 1 }, { k: 'delay', d: 3 }, { k: 'work', d: 1 }], 1)];
+          return run({ nTh: th, co: co });
+        }
+        var S = mk(par), a = mk('seq'), b = mk('par');
+        return { S: S, threads: true,
+          summary: '完了まで: 逐次 ' + a.total + ' tick / 並列 ' + b.total + ' tick（スレッド ' + th + ' 本）',
+          desc: '待ち（suspend）の間はスレッドが空くので、独立した待ちは並べて待てる。親が子の完了を待つ動きは、<code>await</code>（結果が出るまで suspend）に相当するものとして描いている。',
+          code: par === 'seq'
+            ? 'val a = fetchA()   // 約3待つ\nval b = fetchB()   // さらに約3待つ'
+            : 'coroutineScope {\n    val a = async { fetchA() }\n    val b = async { fetchB() }\n    a.await() + b.await()   // 待ちは重なる\n}' };
+      }
+    }
+  ];
+
+  /* ---------- 制御 ---------- */
+  var tab = 0, cur = null, timer = null;
+  function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = '再生'; } }
+  function show() {
+    var v = +$('scrub').value; $('o-cur').textContent = v; render(cur.S, v, cur.threads);
+  }
+  function rebuild(toEnd) {
+    cur = TABS[tab].build();
+    $('summary').textContent = cur.summary;
+    $('desc').innerHTML = cur.desc;
+    $('code').textContent = cur.code;
+    $('scrub').max = cur.S.total; $('o-total').textContent = cur.S.total;
+    $('scrub').value = toEnd ? cur.S.total : 0;
     show();
   }
-  function show() {
-    var cur = +$('scrub').value;
-    $('o-cur').textContent = cur;
-    render(sim, cur);
+  function setTab(n) {
+    stop(); tab = n;
+    [0, 1, 2].forEach(function (i) { $('tab-' + i).setAttribute('aria-selected', i === n ? 'true' : 'false'); });
+    $('ctl').innerHTML = TABS[n].controls();
+    rebuild(true);
   }
-  function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = '再生'; } }
-
-  ['th', 'co', 'wait'].forEach(function (id) { $(id).addEventListener('input', function () { stop(); rebuild(true); }); });
-  Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function (r) {
-    r.addEventListener('change', function () { stop(); rebuild(true); });
+  $('ctl').addEventListener('input', function (e) {
+    var o = $('o-' + e.target.id); if (o) o.textContent = e.target.value;
+    stop(); rebuild(false);
   });
+  [0, 1, 2].forEach(function (i) { $('tab-' + i).addEventListener('click', function () { setTab(i); }); });
   $('scrub').addEventListener('input', function () { stop(); show(); });
   $('reset').addEventListener('click', function () { stop(); $('scrub').value = 0; show(); });
   $('play').addEventListener('click', function () {
     if (timer) { stop(); return; }
-    if (+$('scrub').value >= sim.total) $('scrub').value = 0;
+    if (+$('scrub').value >= cur.S.total) $('scrub').value = 0;
     $('play').textContent = '一時停止';
     timer = setInterval(function () {
-      var v = +$('scrub').value + 1;
-      $('scrub').value = v; show();
-      if (v >= sim.total) stop();
-    }, 250);
+      var v = +$('scrub').value + 1; $('scrub').value = v; show();
+      if (v >= cur.S.total) stop();
+    }, +$('speed').value);
   });
-
-  rebuild(false);
-  $('scrub').value = sim.total; show();
+  $('speed').addEventListener('change', function () { if (timer) { stop(); $('play').click(); } });
+  setTab(0);
 })();
 </script>
 </body>
