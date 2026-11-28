@@ -1,30 +1,37 @@
 ---
 name: write-topic-html
-description: 学習用の自己完結型HTML（CSS/JS埋め込み）を書く。topics配下のindex.htmlの作成・編集、ページのデザインや簡単なJSの動きを付ける依頼で使う。
+description: 学習用の自己完結型HTML（CSS/JS埋め込み）を書く。topics配下のindex.htmlの作成・編集、ページのデザインや簡単なJSの動きを付ける依頼で使う。デザインは「ソフト」テーマに統一されている。
 ---
 
 # write-topic-html
 
-## 基本方針
-- 1ファイルで完結させる。CSSは `<style>`、JSは `<script>` に埋め込む。
-- 外部CDN、Webフォント、外部画像、`@import` は使わない（`scripts/check.sh` が検出する）。
-- `<html lang="ja">`、`<meta charset>`、`<meta name="viewport" content="width=device-width, initial-scale=1">`、`<title>` は必須。
+## 進め方
+1. 新規ページは `template.html`（この skill のフォルダ）をコピーして始める。
+2. `python3 scripts/theme.py apply` でテーマを同期する。
+3. 本文とページ専用のCSS/JSを書く。
+4. `bash scripts/check.sh` が `OK` になるまで直す。
 
-## CSS
-- 色は `:root` のCSS変数にし、`@media (prefers-color-scheme: dark)` で上書きする。`body` に背景色と文字色を明示する。
-- フォントは `system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif`。
-- 本文は `max-width: 720px` を中央寄せ、左右に16px以上の余白。スマホ幅で横スクロールを出さない（`pre` は `overflow-x:auto`）。
-- コードブロックは `<pre><code>` を等幅フォントとCSSだけで整える。ハイライトライブラリは使わない。
+## デザイン（ソフト）
+- 定義元は `theme.css` **だけ**。各ページの `THEME:BEGIN` 〜 `THEME:END` は同期されるブロックなので、手で編集しない。デザインを変えるときは `theme.css` を直して `python3 scripts/theme.py apply` を実行する。
+- 見た目の特徴: 大きな角丸、やわらかい影、パステルのグラデーション背景、丸いボタンとタブ。ライト／ダークは `prefers-color-scheme` で自動切替。
+- 使えるクラス: `.card`（カード）、`.note`（注意書き）、`.btn` / `.btn.ghost`、`.tabs` + `.tab`、`.list`（一覧リンク）、`.muted`。要素は `fieldset`、`select`、`pre`、`table` がそのまま整う。
+- SVG: 区間は `class="bar"`（角丸）、背景の帯は `class="lane"`、文字は `class="on"`（バー上）。
+- 色は `var(--fg)`、`var(--accent)`、`var(--c0)`〜`var(--c7)`（系列色）、`var(--ok/warn/err)` などのトークンを使う。
+- **禁止（`check.sh` が検出）**: ページ側での `#rrggbb` 等の色の直書き、`border-radius` の数値直書き（`var(--r)`、`var(--r2)`、`var(--pill)`、`var(--bar)` を使う）。
+
+## 基本方針
+- 1ファイルで完結させる。CSSは `<style>`、JSは `<script>` に埋め込む。外部CDN、Webフォント、外部画像、`@import` は使わない。
+- `<html lang="ja">`、`<meta charset>`、viewport、`<title>` は必須。
+
+## レイアウト・CSS
+- 本文は `main`（最大幅760px）。スマホ幅で横スクロールを出さない。
+- コードブロックは `<pre><code>`。ハイライトライブラリは使わない。
 
 ## JS
 - ライブラリなしの素のJS。動きは学習に効く箇所（切り替え、クイズ、折りたたみ）だけに付ける。
-- `localStorage` を使うなら try/catch で包み、使えなくても動くようにする。
-- JSが無効でも本文は読めるようにする。
+- `localStorage` を使うなら try/catch で包み、使えなくても動くようにする。JSが無効でも本文は読めるようにする。
 
 ## 構造・アクセシビリティ
 - 先頭に一覧へ戻るリンク `<a href="../../">← 一覧へ戻る</a>`。
-- `h1` は1つ、見出しは階層を飛ばさない。ボタンは `<button type="button">`、画像・図には代替テキスト。
-- 図はインラインSVGで描き、色はCSS変数を使う。文字と背景のコントラストを確保する。
-
-## 仕上げ
-- `bash scripts/check.sh` が `OK` になることを確認する。
+- `h1` は1つ、見出しは階層を飛ばさない。ボタンは `<button type="button">`、図には代替テキスト。
+- 文字と背景のコントラストを確保する（トークンの組み合わせを使えば満たす）。

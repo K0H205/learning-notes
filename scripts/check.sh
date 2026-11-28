@@ -30,6 +30,12 @@ while IFS= read -r f; do
   grep -qEi '@import|url\(["'"'"']?(https?:)?//' "$f"             && fail "$f: 外部 CSS 参照があります"
 done < <(find index.html topics -name '*.html' 2>/dev/null)
 
+# デザイン（テーマ）の同期と、色・角丸の直書きの検査
+if ! theme_out=$(python3 scripts/theme.py check 2>&1); then
+  echo "$theme_out"
+  errors=$((errors + 1))
+fi
+
 if grep -rEn 'AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(api[_-]?key|secret|token|password)["'"'"' ]*[:=]["'"'"' ]*[A-Za-z0-9_\-]{16,}' \
      --include='*.html' --include='*.md' --include='*.yml' --include='*.sh' . --exclude-dir=.git --exclude=check.sh; then
   fail "秘密情報らしき文字列があります"

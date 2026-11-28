@@ -6,7 +6,7 @@ description: このリポジトリに新しい学習トピック（topics/<slug>
 # add-topic
 
 1. **スラッグを決める**: 英小文字・数字・ハイフンのみ（例: `http-caching`）。既存の `topics/` と重複しないか確認する。
-2. **HTMLを作る**: `topics/<slug>/index.html`。書き方は skill `write-topic-html` に従う。`topics/sample/index.html` を雛形にしてよい。
+2. **HTMLを作る**: `.claude/skills/write-topic-html/template.html` を `topics/<slug>/index.html` にコピーし、`python3 scripts/theme.py apply` でテーマを同期する。書き方は skill `write-topic-html` に従う。
 3. **README.mdを作る**: `topics/<slug>/README.md` に以下を書く。
    - 要点3〜5行（箇条書き）
    - `- タグ: a, b, c`
