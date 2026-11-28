@@ -84,7 +84,7 @@ svg text.mk { font-size:13px; font-weight:700; }
   <h1>コルーチンのタイムライン</h1>
   <p class="muted">「どのスレッドで、いつ中断し、いつ再開するか」「失敗とキャンセルがどう伝わるか」を、時間軸で追います。</p>
 
-  <h2>コルーチンってなに？</h2>
+  <h2>概要</h2>
   <section class="card">
     <ul style="margin:0;padding-left:1.2em">
       <li><strong>コルーチン</strong>は、途中で<strong>中断（suspend）</strong>して、あとで再開できる処理のかたまりです。中断している間、スレッドはブロックされず、他の処理に使えます。</li>
@@ -94,7 +94,10 @@ svg text.mk { font-size:13px; font-weight:700; }
       <li><strong>構造化された並行性</strong>: 親は子の完了を待ち、親がキャンセルされると子も再帰的にキャンセルされます。</li>
       <li><strong>キャンセルは協調的</strong>です。コルーチンは、中断点や <code>isActive</code> / <code>ensureActive()</code> の確認に来たときに、はじめて止まります。</li>
     </ul>
+  </section>
 
+  <h2>コード例</h2>
+  <section class="card">
     <h3>1. 最小の例: launch、async、suspend 関数</h3>
 <pre><code>import kotlinx.coroutines.*
 
@@ -138,7 +141,7 @@ delay(100)
 job.cancel()                // 子があれば、子も再帰的に取り消される</code></pre>
   </section>
 
-  <h2>シミュレーション</h2>
+  <h2>デモ</h2>
   <p class="note" style="margin:16px 0">下のシミュレーションは、Kotlin 公式ドキュメントに書かれている規則（suspend でスレッドを手放す、親子の取り消しの伝播、<code>supervisorScope</code>、協調的キャンセル、Dispatcher のスレッド数）を実装した<strong>挙動モデル</strong>です。実際のスケジューラの内部（スレッドの選び方や実行順）の再現ではありません。</p>
 
   <div class="tabs" role="tablist" aria-label="シナリオ">
@@ -179,7 +182,7 @@ job.cancel()                // 子があれば、子も再帰的に取り消さ�
 
     <h3>イベントログ</h3>
     <ol id="log" aria-label="イベントログ"></ol>
-    <h3>コードで書くと</h3>
+    <h3>コード</h3>
     <pre><code id="code"></code></pre>
   </section>
 
