@@ -24,6 +24,10 @@ description: 学習用の自己完結型HTML（CSS/JS埋め込み）を書く。
 - 色は `var(--fg)`、`var(--accent)`、`var(--c0)`〜`var(--c7)`（系列色）、`var(--ok/warn/err)` などのトークンを使う。
 - **禁止（`check.sh` が検出）**: ページ側での `#rrggbb` 等の色の直書き、`border-radius` の数値直書き（`var(--r)`、`var(--r2)`、`var(--pill)`、`var(--bar)` を使う）。
 
+## favicon
+- 定義元は `favicon.svg`（この skill のフォルダ）。各ページの `FAVICON:BEGIN` 〜 `FAVICON:END` は `python3 scripts/theme.py apply` で同期される埋め込み（data URI）なので、手で編集しない。外部ファイルは使わない。
+- 変更するときは `favicon.svg` だけを直して `apply` を実行する。`check.sh` が、ブロックの欠落や不一致を検出する。
+
 ## 基本方針
 - 1ファイルで完結させる。CSSは `<style>`、JSは `<script>` に埋め込む。外部CDN、Webフォント、外部画像、`@import` は使わない。
 - `<html lang="ja">`、`<meta charset>`、viewport、`<title>` は必須。
