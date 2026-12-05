@@ -74,25 +74,43 @@ svg .lane { rx:8px; ry:8px; fill:var(--queue); }
 .track { position:relative; height:22px; background:var(--queue); border-radius:var(--bar); }
 .span { position:absolute; top:0; height:22px; border-radius:var(--bar); }
 #info { min-height:3.4em; }
+.thr { font-size:.72rem; color:var(--muted); }
 </style>
 </head>
 <body>
 <main>
   <p><a href="../../">&larr; 一覧へ戻る</a></p>
   <h1>New Relic 分散トレーシング（Trace）</h1>
-  <p class="muted">リクエストがサービスをまたぐ流れを span の木として見る。公式ドキュメントの要点まとめ</p>
+  <p class="muted">リクエストがサービスやスレッドをまたぐ流れを、span の木として見る。公式ドキュメントの要点と、suspend など非同期の扱い</p>
   <h2>概要</h2>
   <section class="card">
+    <h3>Trace の基本</h3>
     <ul>
       <li><b>span</b> は trace 内の1作業単位（ブラウザ操作、DBクエリ、他サービス呼び出し、メソッド計測、Lambda）。各 span の <code>parent.id</code> が呼び出し元を指し、ルート span は null。span が集まって1つの <b>trace</b> になる</li>
-      <li>span の分類は <b>entry / exit / in-process</b>。クライアント側は <b>datastore / external</b> に分かれ、両方に当てはまる場合は UI では datastore と表示される</li>
-      <li><b>Span links</b>（OpenTelemetry）は、メッセージキューやバッチなど親子でない span 同士の因果をつなぐ</li>
-      <li>標準（ヘッドベース）サンプリングは、最初の span が届いてからセッションを開き、新しい span が届くたび 90 秒に延長する。90 秒届かなければ trace を閉じる</li>
-      <li><b>Infinite Tracing</b>（テールベース）は <b>trace observer</b>（リージョナルの取り込み先）に span を溜め、trace の完成後に残すか判断する。窓は 10 秒、エラーや遅い trace を優先し、ランダム枠は既定 1%（変更可）</li>
-      <li>サービス間の文脈は W3C Trace Context の <code>traceparent</code>（trace id・parent id・sample フラグ）と <code>tracestate</code>（ベンダー固有）で伝播する</li>
+      <li>種別は <b>entry / exit / in-process</b>。クライアント側は <b>datastore / external</b> に分かれ、両方に当てはまる場合は UI では datastore と表示される</li>
+      <li><b>Span links</b>（OpenTelemetry）は、キューやバッチなど親子でない span 同士の因果をつなぐ</li>
+    </ul>
+    <h3>サンプリング</h3>
+    <ul>
+      <li>標準（ヘッドベース）: 最初の span が届いてからセッションを開き、新しい span が届くたび 90 秒に延長する。90 秒届かなければ trace を閉じる</li>
+      <li><b>Infinite Tracing</b>（テールベース）: <b>trace observer</b>（リージョナルの取り込み先）に span を溜め、trace の完成後に残すか判断する。窓は 10 秒、エラーや遅い trace を優先し、ランダム枠は既定 1%（変更可）</li>
+    </ul>
+    <h3>文脈の伝播</h3>
+    <ul>
+      <li>サービス間は W3C Trace Context の <code>traceparent</code>（trace id・parent id・sample フラグ）と <code>tracestate</code>（ベンダー固有）で伝播する</li>
       <li>エージェントがない言語やサービスは <b>Trace API</b>（HTTPS POST）で span を直接送れる</li>
     </ul>
-    <p class="note"><b>注意</b>：長時間ジョブの目安として、別ページには Infinite Tracing は「20 秒超」と書かれており、10 秒窓の記述と食い違う。数値は公式で最新を確認する。ヘッドベースとInfinite Tracingを混ぜると trace が断片化することがある</p>
+    <h3>非同期（suspend など）</h3>
+    <ul>
+      <li>HTTP ヘッダーはサービス間の橋渡しで、<b>同じプロセス内でスレッドが変わる</b>非同期処理は別の問題。suspend 関数は再開時に別スレッドで動くことがあり、文脈が切れると span が trace から抜ける</li>
+      <li>Java エージェントは、対応済みの非同期フレームワークを通常は自動で計装する。自動で追えない処理は、手動の API で補う（Java エージェント 3.37 以降）</li>
+      <li><b>Token</b>: 親が <code>getToken()</code> で作り、別スレッドで <code>link()</code> して同じトランザクションにつなぎ、最後に親が <code>expire()</code> する。token 自体は時間を計らない</li>
+      <li><b>Segment</b>: <code>startSegment("名前")</code> で始め、<code>end()</code>（報告）か <code>ignore()</code>（破棄）を必ず呼ぶ。コールバックやスレッドプールの待ち時間の計測に使う</li>
+      <li>上限（既定）: token は1トランザクション 3000 個・タイムアウト 180 秒（<code>token_limit</code> / <code>token_timeout</code>）、segment は 1000 個。超えると <code>token_clamp</code> / <code>segment_clamp</code> 属性が付く。上げるとメモリ使用量が増える</li>
+      <li><b>Kotlin コルーチン</b>: Java エージェントのリリースノートに記載がある。v9.3.0 で、スレッドが切り替わる箇所の計装の追加と、<code>runBlocking</code> / <code>async</code> / <code>withContext</code> / <code>launch</code> ごとの span 名の改善。v8.25.x に v1.4+ 対応と関連修正の記載もある（この部分は要約経由で未検証）</li>
+    </ul>
+    <p class="note"><b>未確認</b>：コルーチンで token の手動 link が要るかは、読んだ公式ページに記載がなかった。非同期 API のページとトラブルシュートのページには Kotlin への言及がない。使うエージェントのバージョンで実際に試すこと。</p>
+    <p class="note"><b>注意</b>：長時間ジョブの目安として、別ページには Infinite Tracing は「20 秒超」と書かれ、10 秒窓の記述と食い違う。ヘッドベースと Infinite Tracing を混ぜると trace が断片化することもある。数値は公式で最新を確認する</p>
   </section>
 
   <h2>コード例</h2>
@@ -115,16 +133,43 @@ Data-Format-Version: 1
   ]
 }]</code></pre>
     <p class="muted"><code>duration.ms</code> は必須、<code>name</code> と <code>parent.id</code> は付けることが強く推奨される。</p>
-    <h3>エージェント側の設定（例: Python の newrelic.ini）</h3>
+    <h3>エージェント設定（例: Python の newrelic.ini）</h3>
     <pre><code>distributed_tracing.enabled = true
 # Infinite Tracing を使う場合
 infinite_tracing.trace_observer_host = &lt;YOUR_TRACE_OBSERVER_HOST&gt;</code></pre>
-    <p class="muted">言語ごとに設定名は異なる。公式の各エージェントのページを参照。</p>
+    <h3>非同期: Token で別スレッドをつなぐ（Java）</h3>
+    <pre><code>// 親（トランザクションを始めるスレッド）
+@Trace(dispatcher = true)
+public ResponseEntity&lt;String&gt; handle() {
+    final Token token = NewRelic.getAgent().getTransaction().getToken();
+    // ... 別スレッドの処理に token を渡す ...
+    token.expire();   // 呼び忘れるとトランザクションが閉じない
+}
+
+// 別スレッド
+@Trace(async = true)
+private Item requestItemAsync(long id, Token token) {
+    token.link();     // できるだけ早く。遅いと下の @Trace が抜ける
+    return requestItem(id);
+}</code></pre>
+    <h3>非同期: Segment で待ち時間を測る（Java）</h3>
+    <pre><code>Segment segment = NewRelic.getAgent().getTransaction().startSegment("db-queue");
+DB_POOL.submit(() -&gt; {
+    segment.end();    // 報告しないなら segment.ignore()
+    insertData(id);
+});</code></pre>
+    <h3>Kotlin の suspend 関数（イメージ）</h3>
+    <pre><code>suspend fun fetchOrder(id: Long): Order =
+    withContext(Dispatchers.IO) {   // ここでスレッドが変わり得る
+        repository.find(id)         // trace に残るかはエージェントの対応次第
+    }</code></pre>
+    <p class="muted">この Kotlin の例は挙動を示す説明用で、New Relic の API は使っていない。手動計装が要るかは未確認。</p>
   </section>
 
   <h2>デモ</h2>
   <section class="card">
-    <p>span 名を押すと、親と種別が表示される（ウォーターフォールの模式図）。</p>
+    <p>span 名を押すと、親と種別が表示される（ウォーターフォールの模式図）。「スレッドを表示」で、非同期で実行スレッドが変わる様子を見られる。</p>
+    <p><button type="button" class="btn ghost" id="thr" aria-pressed="false">スレッドを表示</button></p>
     <div class="wf" id="wf" role="group" aria-label="トレースのウォーターフォール"></div>
     <p id="info" class="note" aria-live="polite">span を選んでください</p>
   </section>
@@ -136,31 +181,47 @@ infinite_tracing.trace_observer_host = &lt;YOUR_TRACE_OBSERVER_HOST&gt;</code></
       <li><a href="https://docs.newrelic.com/docs/distributed-tracing/concepts/how-new-relic-distributed-tracing-works/">Technical distributed tracing details</a></li>
       <li><a href="https://docs.newrelic.com/docs/distributed-tracing/infinite-tracing/introduction-infinite-tracing/">Introduction to Infinite Tracing</a></li>
       <li><a href="https://docs.newrelic.com/docs/distributed-tracing/trace-api/report-new-relic-format-traces-trace-api/">Trace API（New Relic 形式）</a></li>
+      <li><a href="https://docs.newrelic.com/docs/apm/agents/java-agent/async-instrumentation/java-agent-api-asynchronous-applications/">Java agent API for asynchronous applications</a></li>
+      <li><a href="https://docs.newrelic.com/docs/apm/agents/java-agent/async-instrumentation/troubleshoot-java-asynchronous-instrumentation/">Troubleshoot Java asynchronous instrumentation</a></li>
+      <li><a href="https://docs.newrelic.com/docs/release-notes/agent-release-notes/java-release-notes/">Java agent release notes</a>（コルーチンの記載）</li>
+      <li><a href="https://docs.newrelic.com/docs/apm/agents/java-agent/troubleshooting/kotlin-instrumentation-not-reporting/">Kotlin instrumentation not reporting</a>（未読。コルーチンの確認に使える）</li>
+      <li><a href="../coroutine-timeline/">コルーチンのタイムライン</a>（このサイト内。suspend の挙動）</li>
     </ul>
   </section>
 </main>
 <script>
 var spans=[
- {n:"POST /order",p:null,k:"entry（ルート）",s:0,d:100,c:0},
- {n:"auth-service",p:"POST /order",k:"exit → 別サービスの entry",s:5,d:20,c:1},
- {n:"SELECT orders",p:"POST /order",k:"exit / datastore",s:30,d:25,c:2},
- {n:"payment-api",p:"POST /order",k:"exit / external",s:58,d:35,c:3},
- {n:"validate()",p:"payment-api",k:"in-process",s:62,d:10,c:4}
+ {n:"POST /order",p:null,k:"entry（ルート）",s:0,d:100,c:0,t:"http-nio-1"},
+ {n:"auth-service",p:"POST /order",k:"exit → 別サービスの entry",s:5,d:20,c:1,t:"http-nio-1"},
+ {n:"SELECT orders",p:"POST /order",k:"exit / datastore",s:30,d:25,c:2,t:"io-worker-2（非同期で別スレッド）"},
+ {n:"payment-api",p:"POST /order",k:"exit / external",s:58,d:35,c:3,t:"io-worker-3（非同期で別スレッド）"},
+ {n:"validate()",p:"payment-api",k:"in-process",s:62,d:10,c:4,t:"io-worker-3（非同期で別スレッド）"}
 ];
-var wf=document.getElementById("wf"),info=document.getElementById("info");
+var wf=document.getElementById("wf"),info=document.getElementById("info"),tg=document.getElementById("thr");
+var sel=null,showThr=false,btns=[];
+function show(){
+ if(!sel){info.textContent="span を選んでください";return;}
+ info.textContent=sel.n+"：parent.id = "+(sel.p||"null（ルート span）")+" ／ 種別 = "+sel.k+(showThr?" ／ スレッド = "+sel.t:"");
+}
 spans.forEach(function(x){
  var r=document.createElement("div");r.className="row";
  var b=document.createElement("button");b.type="button";b.textContent=x.n;b.setAttribute("aria-pressed","false");
  var t=document.createElement("div");t.className="track";
  var m=document.createElement("div");m.className="span";
  m.style.left=x.s+"%";m.style.width=x.d+"%";m.style.background="var(--c"+x.c+")";
- t.appendChild(m);r.appendChild(b);r.appendChild(t);wf.appendChild(r);
+ var l=document.createElement("span");l.className="thr";l.style.position="absolute";l.style.left=(x.s+x.d+1>80?x.s-1:x.s+x.d+1)+"%";l.style.top="2px";l.style.display="none";l.textContent=x.t.split("（")[0];
+ t.appendChild(m);t.appendChild(l);r.appendChild(b);r.appendChild(t);wf.appendChild(r);
+ btns.push({b:b,l:l});
  b.onclick=function(){
-  wf.querySelectorAll("button").forEach(function(o){o.setAttribute("aria-pressed","false")});
-  b.setAttribute("aria-pressed","true");
-  info.textContent=x.n+"：parent.id = "+(x.p||"null（ルート span）")+" ／ 種別 = "+x.k;
+  btns.forEach(function(o){o.b.setAttribute("aria-pressed","false")});
+  b.setAttribute("aria-pressed","true");sel=x;show();
  };
 });
+tg.onclick=function(){
+ showThr=!showThr;tg.setAttribute("aria-pressed",String(showThr));
+ tg.textContent=showThr?"スレッドを隠す":"スレッドを表示";
+ btns.forEach(function(o){o.l.style.display=showThr?"block":"none"});show();
+};
 </script>
 </body>
 </html>
