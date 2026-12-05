@@ -93,13 +93,23 @@ svg .lane { rx:8px; ry:8px; fill:var(--queue); }
     <h3>サンプリング</h3>
     <ul>
       <li>標準（ヘッドベース）: 最初の span が届いてからセッションを開き、新しい span が届くたび 90 秒に延長する。90 秒届かなければ trace を閉じる</li>
-      <li><b>Infinite Tracing</b>（テールベース）: <b>trace observer</b>（リージョナルの取り込み先）に span を溜め、trace の完成後に残すか判断する。窓は 10 秒、エラーや遅い trace を優先し、ランダム枠は既定 1%（変更可）</li>
+      <li><b>Infinite Tracing</b>（テールベース）: <b>trace observer</b>（リージョナルの取り込み先）に span を溜め、trace の完成後に残すか判断する。trace を開いておく時間は最後の span から 20 秒（ページを直接読んだ結果。検索要約では 10 秒とも）、エラーや遅い trace を優先し、ランダム枠は既定 1%（変更可）</li>
     </ul>
     <h3>文脈の伝播</h3>
     <ul>
       <li>サービス間は W3C Trace Context の <code>traceparent</code>（trace id・parent id・sample フラグ）と <code>tracestate</code>（ベンダー固有）で伝播する</li>
       <li>エージェントがない言語やサービスは <b>Trace API</b>（HTTPS POST）で span を直接送れる</li>
     </ul>
+    <h3>マイクロサービスで使う</h3>
+    <ul>
+      <li>できる。分散トレーシングは、サービスをまたぐリクエストを追うための機能。コンテナ、サーバーレス、VM、別クラウド、オンプレミスが混在していてもよい</li>
+      <li>各サービスのエージェントが自分の区間の時間を計り、span として送る。有効にすると、エージェントが送信 HTTP リクエストにヘッダーを付け、受け側が trace id を引き継ぐ</li>
+      <li>trace の最初のサービスが <b>root</b>。ヘッドベースでは、最初に監視されたサービスのサンプリング判断が下流にそのまま伝わる</li>
+      <li>ヘッダーは3種類。W3C の <code>traceparent</code> / <code>tracestate</code> と、従来の独自ヘッダー <code>newrelic</code>。両方が付いていると、W3C 対応エージェントは <code>traceparent</code> を使い <code>newrelic</code> を無視する。全部が W3C 対応なら <code>newrelic</code> ヘッダーは止められる</li>
+      <li>trace が途切れる原因: ヘッダーを理解しないミドルウェアやエージェント、1分あたりの span 数が上限を超えて span が落ちる、ブラウザ・モバイルは全 span を送るが言語エージェントはサンプリングするため切り離される、など。OpenTelemetry の SDK と混在する場合、エージェントは上流の判断を優先して断片化を避ける</li>
+      <li>Infinite Tracing では、1つの trace の span は全部同じ trace observer に届く必要がある</li>
+    </ul>
+    <p class="note"><b>未確認</b>：各サービスの導入手順（Quick start のページ）と、サービスマップ・trace 詳細の画面は、読んだ2ページに詳しい記載がなかった。</p>
     <h3>非同期（suspend など）</h3>
     <ul>
       <li>HTTP ヘッダーはサービス間の橋渡しで、<b>同じプロセス内でスレッドが変わる</b>非同期処理は別の問題。suspend 関数は再開時に別スレッドで動くことがあり、文脈が切れると span が trace から抜ける</li>
@@ -110,7 +120,7 @@ svg .lane { rx:8px; ry:8px; fill:var(--queue); }
       <li><b>Kotlin コルーチン</b>: Java エージェントのリリースノートに記載がある。v9.3.0 で、スレッドが切り替わる箇所の計装の追加と、<code>runBlocking</code> / <code>async</code> / <code>withContext</code> / <code>launch</code> ごとの span 名の改善。v8.25.x に v1.4+ 対応と関連修正の記載もある（この部分は要約経由で未検証）</li>
     </ul>
     <p class="note"><b>未確認</b>：コルーチンで token の手動 link が要るかは、読んだ公式ページに記載がなかった。非同期 API のページとトラブルシュートのページには Kotlin への言及がない。使うエージェントのバージョンで実際に試すこと。</p>
-    <p class="note"><b>注意</b>：長時間ジョブの目安として、別ページには Infinite Tracing は「20 秒超」と書かれ、10 秒窓の記述と食い違う。ヘッドベースと Infinite Tracing を混ぜると trace が断片化することもある。数値は公式で最新を確認する</p>
+    <p class="note"><b>注意</b>：Infinite Tracing の待ち時間は、検索要約では 10 秒、ページ本文では 20 秒と食い違った。ここでは本文の 20 秒を採用したが、公式で最新を確認する。ヘッドベースと Infinite Tracing を混ぜると trace が断片化することもある</p>
   </section>
 
   <h2>コード例</h2>
