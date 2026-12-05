@@ -19,10 +19,14 @@ description: 学習用の自己完結型HTML（CSS/JS埋め込み）を書く。
 ## デザイン（ソフト）
 - 定義元は `theme.css` **だけ**。各ページの `THEME:BEGIN` 〜 `THEME:END` は同期されるブロックなので、手で編集しない。デザインを変えるときは `theme.css` を直して `python3 scripts/theme.py apply` を実行する。
 - 見た目の特徴: 大きな角丸、やわらかい影、パステルのグラデーション背景、丸いボタンとタブ。ライト／ダークは `prefers-color-scheme` で自動切替。
-- 使えるクラス: `.card`（カード）、`.note`（注意書き）、`.btn` / `.btn.ghost`、`.tabs` + `.tab`、`.list`（一覧リンク）、`.muted`。要素は `fieldset`、`select`、`pre`、`table` がそのまま整う。
+- 使えるクラス: `.card`（カード）、`.note`（補足。情報アイコン付き。注意は `.note.warn`、未確認は `.note.unknown`）、`.btn` / `.btn.ghost`、`.tabs` + `.tab`、`.list`（一覧リンク）、`.muted`。要素は `fieldset`、`select`、`pre`、`table` がそのまま整う。
 - SVG: 区間は `class="bar"`（角丸）、背景の帯は `class="lane"`、文字は `class="on"`（バー上）。
 - 色は `var(--fg)`、`var(--accent)`、`var(--c0)`〜`var(--c7)`（系列色）、`var(--ok/warn/err)` などのトークンを使う。
 - **禁止（`check.sh` が検出）**: ページ側での `#rrggbb` 等の色の直書き、`border-radius` の数値直書き（`var(--r)`、`var(--r2)`、`var(--pill)`、`var(--bar)` を使う）。
+
+## アイコン
+- 極力アイコンを使う。`h2` には `class="ic ic-summary"`（概要）、`ic-code`（コード例）、`ic-demo`（デモ）、`ic-info`（補足）を付け、一覧のリンクには `ic ic-page` を付ける。
+- アイコンは `theme.css` に埋め込みの SVG として定義する。外部のアイコンフォントや画像は使わない。
 
 ## favicon
 - 定義元は `favicon.svg`（この skill のフォルダ）。各ページの `FAVICON:BEGIN` 〜 `FAVICON:END` は `python3 scripts/theme.py apply` で同期される埋め込み（data URI）なので、手で編集しない。外部ファイルは使わない。

@@ -39,7 +39,18 @@ h2 { margin:32px 0 8px; font-size:1.25rem; }
 h3 { margin:16px 0 6px; font-size:1rem; }
 .muted { color:var(--muted); }
 .card { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:16px 20px; }
-.note { background:var(--card); border-radius:var(--r2); box-shadow:inset 4px 0 0 var(--warn); padding:10px 16px; font-size:.92rem; }
+:root { --i-info:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2011v7M12%206v.5%27/%3E%3C/svg%3E"); --i-warn:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v9M12%2018v.5%27/%3E%3C/svg%3E"); --i-ask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%209a3%203%200%201%201%204.5%202.6c-1%20.6-1.5%201.200-1.500%202.400M12%2018v.5%27/%3E%3C/svg%3E"); --i-summary:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%206h11M9%2012h11M9%2018h11M4%206h.5M4%2012h.5M4%2018h.5%27/%3E%3C/svg%3E"); --i-code:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%207l-5%205%205%205M16%207l5%205-5%205%27/%3E%3C/svg%3E"); --i-demo:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%205l11%207-11%207z%27/%3E%3C/svg%3E"); --i-page:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M6%203h9l4%204v14H6zM9%2012h7M9%2016h7%27/%3E%3C/svg%3E"); }
+.note { position:relative; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); padding:14px 18px 14px 54px; font-size:.92rem; --tone:var(--accent); --icon:var(--i-info); }
+.note.warn { --tone:var(--warn); --icon:var(--i-warn); }
+.note.unknown { --tone:var(--warn); --icon:var(--i-ask); }
+.note::before { content:""; position:absolute; left:16px; top:14px; width:26px; height:26px; border-radius:var(--pill); background:var(--tone); }
+.note::after { content:""; position:absolute; left:21px; top:19px; width:16px; height:16px; background:var(--card); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic::before { content:""; display:inline-block; width:1em; height:1em; margin-right:.45em; vertical-align:-.125em; background:var(--accent); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic-summary { --icon:var(--i-summary); }
+.ic-code { --icon:var(--i-code); }
+.ic-demo { --icon:var(--i-demo); }
+.ic-info { --icon:var(--i-info); }
+.ic-page { --icon:var(--i-page); }
 .btn { font:inherit; font-weight:600; padding:8px 20px; border:1px solid transparent; border-radius:var(--pill); cursor:pointer;
        background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--btn-fg); box-shadow:var(--btnshadow); margin-right:8px; }
 .btn.ghost { background:transparent; color:var(--accent); border-color:var(--accent); box-shadow:none; }
@@ -82,7 +93,7 @@ svg .lane { rx:8px; ry:8px; fill:var(--queue); }
   <p><a href="../../">&larr; 一覧へ戻る</a></p>
   <h1>New Relic 分散トレーシング（Trace）</h1>
   <p class="muted">リクエストがサービスやスレッドをまたぐ流れを、span の木として見る。公式ドキュメントの要点と、suspend など非同期の扱い</p>
-  <h2>概要</h2>
+  <h2 class="ic ic-summary">概要</h2>
   <section class="card">
     <h3>Trace の基本</h3>
     <ul>
@@ -109,11 +120,11 @@ svg .lane { rx:8px; ry:8px; fill:var(--queue); }
       <li>上限（既定）: token は1トランザクション 3000 個・タイムアウト 180 秒（<code>token_limit</code> / <code>token_timeout</code>）、segment は 1000 個。超えると <code>token_clamp</code> / <code>segment_clamp</code> 属性が付く。上げるとメモリ使用量が増える</li>
       <li><b>Kotlin コルーチン</b>: Java エージェントのリリースノートに記載がある。v9.3.0 で、スレッドが切り替わる箇所の計装の追加と、<code>runBlocking</code> / <code>async</code> / <code>withContext</code> / <code>launch</code> ごとの span 名の改善。v8.25.x に v1.4+ 対応と関連修正の記載もある（この部分は要約経由で未検証）</li>
     </ul>
-    <p class="note"><b>未確認</b>：コルーチンで token の手動 link が要るかは、読んだ公式ページに記載がなかった。非同期 API のページとトラブルシュートのページには Kotlin への言及がない。使うエージェントのバージョンで実際に試すこと。</p>
-    <p class="note"><b>注意</b>：長時間ジョブの目安として、別ページには Infinite Tracing は「20 秒超」と書かれ、10 秒窓の記述と食い違う。ヘッドベースと Infinite Tracing を混ぜると trace が断片化することもある。数値は公式で最新を確認する</p>
+    <p class="note unknown"><b>未確認</b>：コルーチンで token の手動 link が要るかは、読んだ公式ページに記載がなかった。非同期 API のページとトラブルシュートのページには Kotlin への言及がない。使うエージェントのバージョンで実際に試すこと。</p>
+    <p class="note warn"><b>注意</b>：長時間ジョブの目安として、別ページには Infinite Tracing は「20 秒超」と書かれ、10 秒窓の記述と食い違う。ヘッドベースと Infinite Tracing を混ぜると trace が断片化することもある。数値は公式で最新を確認する</p>
   </section>
 
-  <h2>コード例</h2>
+  <h2 class="ic ic-code">コード例</h2>
   <section class="card">
     <h3>W3C traceparent ヘッダー</h3>
     <pre><code>traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
@@ -166,7 +177,7 @@ DB_POOL.submit(() -&gt; {
     <p class="muted">この Kotlin の例は挙動を示す説明用で、New Relic の API は使っていない。手動計装が要るかは未確認。</p>
   </section>
 
-  <h2>デモ</h2>
+  <h2 class="ic ic-demo">デモ</h2>
   <section class="card">
     <p>span 名を押すと、親と種別が表示される（ウォーターフォールの模式図）。「スレッドを表示」で、非同期で実行スレッドが変わる様子を見られる。</p>
     <p><button type="button" class="btn ghost" id="thr" aria-pressed="false">スレッドを表示</button></p>
@@ -174,7 +185,7 @@ DB_POOL.submit(() -&gt; {
     <p id="info" class="note" aria-live="polite">span を選んでください</p>
   </section>
 
-  <h2>補足</h2>
+  <h2 class="ic ic-info">補足</h2>
   <section class="card">
     <ul class="muted">
       <li><a href="https://docs.newrelic.com/docs/distributed-tracing/concepts/introduction-distributed-tracing/">Distributed tracing 入門</a></li>
