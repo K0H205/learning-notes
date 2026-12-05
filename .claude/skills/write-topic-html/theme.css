@@ -20,8 +20,10 @@
   }
 }
 * { box-sizing: border-box; }
-body { margin:0; min-height:100vh; background:var(--bg); background-attachment:fixed; color:var(--fg);
+body { margin:0; min-height:100vh; color:var(--fg);
        font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height:1.7; }
+/* 背景は固定の疑似要素に置く（background-attachment:fixed はスクロールのたびに再描画される） */
+body::before { content:""; position:fixed; inset:0; z-index:-1; background:var(--bg); }
 main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
 a { color:var(--accent); }
 h1 { margin:8px 0 4px; font-size:1.8rem; letter-spacing:-.01em; }
