@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- FAVICON:BEGIN -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%239a8cff'/%3E%3Cstop%20offset='1'%20stop-color='%236b5ce7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='16'%20fill='url(%23g)'/%3E%3Cpath%20d='M32%2025c-5-3.2-12-3.6-19-1.6v23c7-2%2014-1.6%2019%201.6z'%20fill='%23fff'/%3E%3Cpath%20d='M32%2025c5-3.2%2012-3.6%2019-1.6v23c-7-2-14-1.6-19%201.6z'%20fill='%23fff'%20fill-opacity='.82'/%3E%3Cpath%20d='M32%2025v23'%20stroke='%236b5ce7'%20stroke-width='2'%20stroke-linecap='round'/%3E%3Cpath%20d='M18%2030c4-.9%208-.7%2011%20.7M18%2036c4-.9%208-.7%2011%20.7M35%2031c3-1.4%207-1.6%2011-.7M35%2037c3-1.4%207-1.6%2011-.7'%20stroke='%239a8cff'%20stroke-width='2'%20stroke-linecap='round'%20fill='none'/%3E%3Cpath%20d='M48%207l2%205%205%202-5%202-2%205-2-5-5-2%205-2z'%20fill='%23ffd166'/%3E%3C/svg%3E">
+<!-- FAVICON:END -->
+<title>Python の基本（ハーネス編）</title>
+<style>
+/* THEME:BEGIN soft v1 */
+/* このブロックは .claude/skills/write-topic-html/theme.css が定義元。各ページへは python3 scripts/theme.py apply で同期する。手で編集しない。 */
+:root {
+  --bg1:#f5f1ff; --bg2:#eaf4ff; --bg:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 100%);
+  --card:#ffffff; --card2:#f6f4ff; --border:#e6e3f5; --code:#f3f1ff;
+  --fg:#2b2a3a; --muted:#6a6980; --accent:#6b5ce7; --accent2:#9a8cff; --btn-fg:#ffffff;
+  --queue:#eceaf8; --warn:#b45309; --ok:#047857; --err:#b91c1c;
+  --c0:#9d8cff; --c1:#ffb877; --c2:#62d6b4; --c3:#ff8fb8; --c4:#c4a1ff; --c5:#6fd3ea; --c6:#b6e26b; --c7:#d6a3ff; --cp:#b9b8c9; --on-c:#2b2a3a;
+  --shadow:0 12px 32px rgba(124,108,240,.16); --btnshadow:0 6px 16px rgba(107,92,231,.32);
+  --r:26px; --r2:16px; --pill:999px; --bar:10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1:#17162a; --bg2:#111a2e;
+    --card:#211f36; --card2:#2a2845; --border:#34325a; --code:#191830;
+    --fg:#ecebff; --muted:#a8a6c4; --accent:#a79bff; --accent2:#7c6cf0; --btn-fg:#17162a;
+    --queue:#2f2d4d; --warn:#fbbf24; --ok:#34d399; --err:#f87171;
+    --c0:#a79bff; --c1:#ffbd85; --c2:#6fe0c0; --c3:#ff9cc4; --c4:#c9b0ff; --c5:#7fdcf0; --c6:#c3ea7e; --c7:#dcb3ff; --cp:#7d7b9b; --on-c:#17162a;
+    --shadow:0 12px 32px rgba(0,0,0,.45); --btnshadow:0 6px 16px rgba(0,0,0,.4);
+  }
+}
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; background:var(--bg); background-attachment:fixed; color:var(--fg);
+       font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height:1.7; }
+main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+a { color:var(--accent); }
+h1 { margin:8px 0 4px; font-size:1.8rem; letter-spacing:-.01em; }
+h2 { margin:32px 0 8px; font-size:1.25rem; }
+h3 { margin:16px 0 6px; font-size:1rem; }
+.muted { color:var(--muted); }
+.card { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:16px 20px; }
+:root { --i-info:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2011v7M12%206v.5%27/%3E%3C/svg%3E"); --i-warn:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v9M12%2018v.5%27/%3E%3C/svg%3E"); --i-ask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%209a3%203%200%201%201%204.5%202.6c-1%20.6-1.5%201.200-1.500%202.400M12%2018v.5%27/%3E%3C/svg%3E"); --i-summary:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%206h11M9%2012h11M9%2018h11M4%206h.5M4%2012h.5M4%2018h.5%27/%3E%3C/svg%3E"); --i-code:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%207l-5%205%205%205M16%207l5%205-5%205%27/%3E%3C/svg%3E"); --i-demo:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%205l11%207-11%207z%27/%3E%3C/svg%3E"); --i-page:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M6%203h9l4%204v14H6zM9%2012h7M9%2016h7%27/%3E%3C/svg%3E"); }
+.note { position:relative; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); padding:14px 18px 14px 54px; font-size:.92rem; --tone:var(--accent); --icon:var(--i-info); }
+.note.warn { --tone:var(--warn); --icon:var(--i-warn); }
+.note.unknown { --tone:var(--warn); --icon:var(--i-ask); }
+.note::before { content:""; position:absolute; left:16px; top:14px; width:26px; height:26px; border-radius:var(--pill); background:var(--tone); }
+.note::after { content:""; position:absolute; left:21px; top:19px; width:16px; height:16px; background:var(--card); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic::before { content:""; display:inline-block; width:1em; height:1em; margin-right:.45em; vertical-align:-.125em; background:var(--accent); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic-summary { --icon:var(--i-summary); }
+.ic-code { --icon:var(--i-code); }
+.ic-demo { --icon:var(--i-demo); }
+.ic-info { --icon:var(--i-info); }
+.ic-page { --icon:var(--i-page); }
+.btn { font:inherit; font-weight:600; padding:8px 20px; border:1px solid transparent; border-radius:var(--pill); cursor:pointer;
+       background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--btn-fg); box-shadow:var(--btnshadow); margin-right:8px; }
+.btn.ghost { background:transparent; color:var(--accent); border-color:var(--accent); box-shadow:none; }
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin:20px 0 14px; }
+.tab { font:inherit; font-size:.92rem; padding:8px 16px; border:1px solid var(--border); border-radius:var(--pill); cursor:pointer; background:var(--card); color:var(--muted); }
+.tab[aria-selected=true] { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--btn-fg); font-weight:700; border-color:transparent; box-shadow:var(--btnshadow); }
+fieldset { margin:0 0 12px; padding:8px 12px; border:1px solid var(--border); border-radius:var(--r2); background:var(--card2); }
+legend { padding:0 6px; font-size:.82rem; color:var(--muted); }
+fieldset label { display:block; font-size:.92rem; }
+select { font:inherit; padding:4px 8px; background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:var(--r2); }
+input[type=range] { width:100%; accent-color:var(--accent); }
+pre { margin:6px 0 0; padding:12px 16px; overflow-x:auto; font-size:.85rem; background:var(--code); border-radius:var(--r2); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+table { width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; font-size:.88rem; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); }
+th, td { padding:8px 10px; text-align:left; vertical-align:top; border-bottom:1px solid var(--border); }
+.list { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+.list a { display:block; padding:16px 20px; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); color:var(--accent); text-decoration:none; font-weight:700; }
+.list a:hover { outline:2px solid var(--accent2); }
+.list small { display:block; color:var(--muted); font-weight:400; }
+svg { width:100%; height:auto; display:block; }
+svg text { fill:var(--fg); font-size:11px; font-family:inherit; }
+svg text.on { fill:var(--on-c); font-weight:700; }
+svg .bar { rx:var(--bar); ry:var(--bar); }
+svg .lane { rx:8px; ry:8px; fill:var(--queue); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+/* THEME:END */
+/* ここからこのページ専用のCSS。色は var(--*)、角丸は var(--r) / var(--r2) / var(--pill) を使う（直書き禁止） */
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../../">&larr; 一覧へ戻る</a></p>
+  <h1>Python の基本（ハーネス編）</h1>
+  <p class="muted">文法ではなく、コードを動かし・守り・再現するための「枠組み」を押さえる</p>
+
+  <h2 class="ic ic-summary">概要</h2>
+  <section class="card">
+    <ul>
+      <li><strong>インタプリタ</strong>: <code>python3</code> が .py を読んで実行する。どの Python を使っているかが全ての出発点</li>
+      <li><strong>仮想環境（venv）</strong>: プロジェクトごとに依存を隔離する。グローバルを汚さない</li>
+      <li><strong>依存と設定</strong>: <code>pyproject.toml</code> に名前・Pythonバージョン・依存・ツール設定を集める</li>
+      <li><strong>実行の入口</strong>: <code>python -m パッケージ</code> と <code>if __name__ == "__main__":</code></li>
+      <li><strong>検証</strong>: pytest でテスト、ruff で lint/整形。「動く」を毎回確かめる仕組み</li>
+    </ul>
+  </section>
+
+  <h2 class="ic ic-code">コード例</h2>
+  <section class="card">
+    <h3>1. 環境をつくる（venv）</h3>
+    <pre><code>python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m pip install pytest ruff
+which python                   # .venv の中を指していればOK</code></pre>
+
+    <h3>2. 最小のプロジェクト構成</h3>
+    <pre><code>myapp/
+  pyproject.toml
+  src/myapp/
+    __init__.py
+    __main__.py      # python -m myapp の入口
+    core.py
+  tests/
+    test_core.py</code></pre>
+
+    <h3>3. pyproject.toml</h3>
+    <pre><code>[project]
+name = "myapp"
+version = "0.1.0"
+requires-python = "&gt;=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100</code></pre>
+
+    <h3>4. 実行の入口</h3>
+    <pre><code># src/myapp/core.py
+def add(a: int, b: int) -&gt; int:
+    return a + b
+
+# src/myapp/__main__.py
+from myapp.core import add
+
+def main() -&gt; None:
+    print(add(1, 2))
+
+if __name__ == "__main__":   # import されたときは動かさない
+    main()</code></pre>
+
+    <h3>5. テストと lint</h3>
+    <pre><code># tests/test_core.py
+from myapp.core import add
+
+def test_add():
+    assert add(1, 2) == 3</code></pre>
+    <pre><code>python -m pytest        # テスト
+ruff check .            # lint
+ruff format .           # 整形</code></pre>
+
+    <h3>補足</h3>
+    <p class="note">依存の管理は pip + venv が標準。uv などの高速ツールもあるが、役割（環境・依存・実行）は同じ。まず標準の形で理解してから選ぶとよい。</p>
+  </section>
+
+  <h2 class="ic ic-demo">デモ</h2>
+  <section class="card">
+    <p class="muted">段階を選ぶと、そこで使うコマンドと「ここで失敗しがちなこと」が出ます。</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+var STEPS = [
+  {k:"環境", cmd:"python3 -m venv .venv && source .venv/bin/activate", why:"プロジェクト専用の Python と site-packages を用意する。", pit:"activate し忘れると、グローバルの Python に pip install してしまう。which python で確認。"},
+  {k:"依存", cmd:"python -m pip install -e . pytest ruff", why:"pyproject.toml の依存と開発ツールを入れる。-e は編集がすぐ反映される開発用インストール。", pit:"pip ではなく python -m pip と書くと、今の Python に確実に入る。"},
+  {k:"実行", cmd:"python -m myapp", why:"パッケージとして起動する。相対importがそのまま動く。", pit:"python src/myapp/core.py のようにファイル直指定すると import が壊れやすい。"},
+  {k:"テスト", cmd:"python -m pytest", why:"tests/ 以下の test_*.py を集めて実行する。", pit:"ModuleNotFoundError は pythonpath 設定か -e インストールが無いのが典型。"},
+  {k:"lint", cmd:"ruff check . && ruff format --check .", why:"未使用変数やimport順などを機械的に検出する。", pit:"ルールは pyproject.toml の [tool.ruff] に書き、チーム（や自分）で揃える。"}
+];
+var tabs = document.getElementById("tabs"), panel = document.getElementById("panel");
+function show(i) {
+  Array.prototype.forEach.call(tabs.children, function (b, j) { b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+  var s = STEPS[i];
+  panel.innerHTML = "";
+  var pre = document.createElement("pre"), code = document.createElement("code");
+  code.textContent = s.cmd; pre.appendChild(code);
+  var p1 = document.createElement("p"); p1.textContent = s.why;
+  var p2 = document.createElement("p"); p2.className = "note warn"; p2.textContent = s.pit;
+  panel.appendChild(pre); panel.appendChild(p1); panel.appendChild(p2);
+}
+STEPS.forEach(function (s, i) {
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "tab"; b.setAttribute("role", "tab"); b.textContent = (i + 1) + ". " + s.k;
+  b.addEventListener("click", function () { show(i); });
+  tabs.appendChild(b);
+});
+show(0);
+</script>
+</body>
+</html>
