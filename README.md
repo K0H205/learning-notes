@@ -2,6 +2,11 @@
 
 学習内容を自己完結型のHTMLページとしてまとめ、GitHub Pagesで公開するリポジトリです。
 
+## 公開URL
+
+- https://k0h205.github.io/learning-notes/
+- 各ページ: `https://k0h205.github.io/learning-notes/topics/<トピック名>/`（例: `.../topics/python-harness/`）
+
 ## ページの追加ルール
 
 1. `topics/<トピック名>/` を作り、`index.html` を置く
