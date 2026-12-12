@@ -100,6 +100,15 @@ svg .lane { rx:8px; ry:8px; fill:var(--queue); }
 
   <h2 class="ic ic-code">コード例</h2>
   <section class="card">
+    <h3>venv の基本</h3>
+    <ul>
+      <li><strong>なぜ必要か</strong>: パッケージをグローバルに入れると、プロジェクト間でバージョンが衝突する（A は requests 2.28、B は 2.32 が必要、など）。venv は専用の置き場所を作って隔離する</li>
+      <li><strong>作ると何ができるか</strong>: <code>.venv/</code> に、専用の <code>bin/python</code>、パッケージの置き場所 <code>lib/.../site-packages/</code>、有効化スクリプト <code>bin/activate</code> が入る</li>
+      <li><strong>activate の仕組み</strong>: <code>PATH</code> の先頭に <code>.venv/bin</code> を足すだけ。<code>python</code> や <code>pip</code> が .venv のものを指す。<code>.venv/bin/python</code> を直接呼べば activate なしでも同じ。終了は <code>deactivate</code></li>
+      <li><strong>運用の約束</strong>: <code>.venv/</code> は git に入れない（<code>.gitignore</code> に書く）。再現に必要なのは依存の一覧（<code>pyproject.toml</code> など）で、.venv そのものではない。壊れたら削除して作り直す</li>
+      <li><strong>よくある失敗</strong>: activate し忘れてグローバルに入れる／フォルダを移動・改名すると動かない（作り直す）／エディタが別の Python を見ている（インタプリタに <code>.venv/bin/python</code> を指定）</li>
+    </ul>
+
     <h3>1. 環境をつくる（venv）</h3>
     <pre><code>python3 -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
