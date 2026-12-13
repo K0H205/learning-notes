@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- FAVICON:BEGIN -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%239a8cff'/%3E%3Cstop%20offset='1'%20stop-color='%236b5ce7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='16'%20fill='url(%23g)'/%3E%3Cpath%20d='M32%2025c-5-3.2-12-3.6-19-1.6v23c7-2%2014-1.6%2019%201.6z'%20fill='%23fff'/%3E%3Cpath%20d='M32%2025c5-3.2%2012-3.6%2019-1.6v23c-7-2-14-1.6-19%201.6z'%20fill='%23fff'%20fill-opacity='.82'/%3E%3Cpath%20d='M32%2025v23'%20stroke='%236b5ce7'%20stroke-width='2'%20stroke-linecap='round'/%3E%3Cpath%20d='M18%2030c4-.9%208-.7%2011%20.7M18%2036c4-.9%208-.7%2011%20.7M35%2031c3-1.4%207-1.6%2011-.7M35%2037c3-1.4%207-1.6%2011-.7'%20stroke='%239a8cff'%20stroke-width='2'%20stroke-linecap='round'%20fill='none'/%3E%3Cpath%20d='M48%207l2%205%205%202-5%202-2%205-2-5-5-2%205-2z'%20fill='%23ffd166'/%3E%3C/svg%3E">
+<!-- FAVICON:END -->
+<meta name="robots" content="noindex">
+<title>業務パッケージ 開発指針</title>
+<style>
+/* THEME:BEGIN soft v1 */
+/* このブロックは .claude/skills/write-topic-html/theme.css が定義元。各ページへは python3 scripts/theme.py apply で同期する。手で編集しない。 */
+:root {
+  --bg1:#f5f1ff; --bg2:#eaf4ff; --bg:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 100%);
+  --card:#ffffff; --card2:#f6f4ff; --border:#e6e3f5; --code:#f3f1ff;
+  --fg:#2b2a3a; --muted:#6a6980; --accent:#6b5ce7; --accent2:#9a8cff; --btn-fg:#ffffff;
+  --queue:#eceaf8; --warn:#b45309; --ok:#047857; --err:#b91c1c;
+  --c0:#9d8cff; --c1:#ffb877; --c2:#62d6b4; --c3:#ff8fb8; --c4:#c4a1ff; --c5:#6fd3ea; --c6:#b6e26b; --c7:#d6a3ff; --cp:#b9b8c9; --on-c:#2b2a3a;
+  --shadow:0 12px 32px rgba(124,108,240,.16); --btnshadow:0 6px 16px rgba(107,92,231,.32);
+  --r:26px; --r2:16px; --pill:999px; --bar:10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1:#17162a; --bg2:#111a2e;
+    --card:#211f36; --card2:#2a2845; --border:#34325a; --code:#191830;
+    --fg:#ecebff; --muted:#a8a6c4; --accent:#a79bff; --accent2:#7c6cf0; --btn-fg:#17162a;
+    --queue:#2f2d4d; --warn:#fbbf24; --ok:#34d399; --err:#f87171;
+    --c0:#a79bff; --c1:#ffbd85; --c2:#6fe0c0; --c3:#ff9cc4; --c4:#c9b0ff; --c5:#7fdcf0; --c6:#c3ea7e; --c7:#dcb3ff; --cp:#7d7b9b; --on-c:#17162a;
+    --shadow:0 12px 32px rgba(0,0,0,.45); --btnshadow:0 6px 16px rgba(0,0,0,.4);
+  }
+}
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; background:var(--bg); background-attachment:fixed; color:var(--fg);
+       font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height:1.7; }
+main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+a { color:var(--accent); }
+h1 { margin:8px 0 4px; font-size:1.8rem; letter-spacing:-.01em; }
+h2 { margin:32px 0 8px; font-size:1.25rem; }
+h3 { margin:16px 0 6px; font-size:1rem; }
+.muted { color:var(--muted); }
+.card { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:16px 20px; }
+:root { --i-info:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2011v7M12%206v.5%27/%3E%3C/svg%3E"); --i-warn:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v9M12%2018v.5%27/%3E%3C/svg%3E"); --i-ask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%209a3%203%200%201%201%204.5%202.6c-1%20.6-1.5%201.200-1.500%202.400M12%2018v.5%27/%3E%3C/svg%3E"); --i-summary:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%206h11M9%2012h11M9%2018h11M4%206h.5M4%2012h.5M4%2018h.5%27/%3E%3C/svg%3E"); --i-code:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%207l-5%205%205%205M16%207l5%205-5%205%27/%3E%3C/svg%3E"); --i-demo:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%205l11%207-11%207z%27/%3E%3C/svg%3E"); --i-page:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M6%203h9l4%204v14H6zM9%2012h7M9%2016h7%27/%3E%3C/svg%3E"); }
+.note { position:relative; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); padding:14px 18px 14px 54px; font-size:.92rem; --tone:var(--accent); --icon:var(--i-info); }
+.note.warn { --tone:var(--warn); --icon:var(--i-warn); }
+.note.unknown { --tone:var(--warn); --icon:var(--i-ask); }
+.note::before { content:""; position:absolute; left:16px; top:14px; width:26px; height:26px; border-radius:var(--pill); background:var(--tone); }
+.note::after { content:""; position:absolute; left:21px; top:19px; width:16px; height:16px; background:var(--card); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic::before { content:""; display:inline-block; width:1em; height:1em; margin-right:.45em; vertical-align:-.125em; background:var(--accent); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic-summary { --icon:var(--i-summary); }
+.ic-code { --icon:var(--i-code); }
+.ic-demo { --icon:var(--i-demo); }
+.ic-info { --icon:var(--i-info); }
+.ic-page { --icon:var(--i-page); }
+.btn { font:inherit; font-weight:600; padding:8px 20px; border:1px solid transparent; border-radius:var(--pill); cursor:pointer;
+       background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--btn-fg); box-shadow:var(--btnshadow); margin-right:8px; }
+.btn.ghost { background:transparent; color:var(--accent); border-color:var(--accent); box-shadow:none; }
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin:20px 0 14px; }
+.tab { font:inherit; font-size:.92rem; padding:8px 16px; border:1px solid var(--border); border-radius:var(--pill); cursor:pointer; background:var(--card); color:var(--muted); }
+.tab[aria-selected=true] { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--btn-fg); font-weight:700; border-color:transparent; box-shadow:var(--btnshadow); }
+fieldset { margin:0 0 12px; padding:8px 12px; border:1px solid var(--border); border-radius:var(--r2); background:var(--card2); }
+legend { padding:0 6px; font-size:.82rem; color:var(--muted); }
+fieldset label { display:block; font-size:.92rem; }
+select { font:inherit; padding:4px 8px; background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:var(--r2); }
+input[type=range] { width:100%; accent-color:var(--accent); }
+pre { margin:6px 0 0; padding:12px 16px; overflow-x:auto; font-size:.85rem; background:var(--code); border-radius:var(--r2); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+table { width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; font-size:.88rem; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); }
+th, td { padding:8px 10px; text-align:left; vertical-align:top; border-bottom:1px solid var(--border); }
+.list { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+.list a { display:block; padding:16px 20px; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); color:var(--accent); text-decoration:none; font-weight:700; }
+.list a:hover { outline:2px solid var(--accent2); }
+.list small { display:block; color:var(--muted); font-weight:400; }
+svg { width:100%; height:auto; display:block; }
+svg text { fill:var(--fg); font-size:11px; font-family:inherit; }
+svg text.on { fill:var(--on-c); font-weight:700; }
+svg .bar { rx:var(--bar); ry:var(--bar); }
+svg .lane { rx:8px; ry:8px; fill:var(--queue); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+/* THEME:END */
+/* テーマの汎用スタイルを打ち消して、1920x1080のスライドとして配置する */
+body{overflow:hidden;height:100vh}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;counter-reset:page}
+#stage h1,#stage h2,#stage h3,#stage p{margin-top:0;margin-bottom:0;margin-left:0;margin-right:0;letter-spacing:normal}
+#stage section{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+#stage section.on{visibility:visible}
+#stage table{border-collapse:collapse;box-shadow:none}
+#stage td{border-bottom:2px solid var(--border);line-height:1.4}
+x-shape{display:block;flex:none}
+x-shape[kind=arrow-right]{clip-path:polygon(0 30%,55% 30%,55% 0,100% 50%,55% 100%,55% 70%,0 70%)}
+.back{position:fixed;left:12px;top:8px;z-index:1;font-size:.85rem}
+#stage section{display:flex;flex-direction:column;padding:128px 128px 160px;background:var(--bg1);color:var(--fg);counter-increment:page}
+#stage section::after{content:counter(page);position:absolute;right:128px;bottom:64px;font-size:24px;color:var(--muted)}
+#stage section.dark{background:var(--fg);color:var(--bg1)}
+#stage section.dark h1,section.dark p{color:var(--bg1)}
+#stage section.dark::after{color:var(--queue)}
+#stage section.cover::after{content:""}
+#stage .eyebrow{font-size:26px;font-weight:700;color:var(--accent);margin-bottom:16px}
+#stage .dark .eyebrow{color:var(--accent2)}
+#stage h1{font-size:88px;font-weight:700;line-height:1.2}
+#stage h2{font-size:60px;font-weight:700;line-height:1.2;margin-bottom:40px}
+#stage h3{font-size:36px;font-weight:700;line-height:1.3}
+#stage .lead{font-size:32px;line-height:1.6;color:var(--muted)}
+#stage .dark .lead{color:var(--queue)}
+#stage .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+#stage .grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}
+#stage .card{background:var(--card);border:2px solid var(--border);border-radius:var(--r2);padding:32px}
+#stage .card p{font-size:26px;line-height:1.5;color:var(--muted)}
+#stage .card h3{margin-bottom:10px}
+#stage .pill{display:inline-block;align-self:flex-start;font-size:26px;font-weight:700;padding:4px 18px;border-radius:var(--pill);color:var(--card);margin-bottom:14px}
+#stage .pill.ai{background:var(--accent)}
+#stage .pill.script{background:var(--ok)}
+#stage .pill.human{background:var(--warn)}
+#stage .card.ai{border-top:10px solid var(--accent)}
+#stage .card.script{border-top:10px solid var(--ok)}
+#stage .card.human{border-top:10px solid var(--warn)}
+#stage .card ul{margin-bottom:14px;padding-left:34px}
+#stage .card li{font-size:26px;line-height:1.5;color:var(--fg)}
+#stage .card .no{font-size:26px;line-height:1.5;color:var(--muted);border-top:2px solid var(--border);padding-top:12px}
+#stage .def{margin-top:36px;background:var(--fg);color:var(--bg1);border-radius:var(--r2);padding:26px 36px;font-size:32px;line-height:1.5}
+#stage .num{font-size:26px;font-weight:700;color:var(--accent);margin-bottom:6px}
+#stage .ag{display:flex;flex-direction:row;gap:24px;align-items:center;background:var(--card);border:2px solid var(--border);border-radius:var(--r2);padding:24px 32px}
+#stage .ag .n{font-size:60px;font-weight:700;color:var(--accent);width:100px}
+#stage .ag h3{font-size:36px;margin-bottom:4px}
+#stage .ag p{font-size:26px;color:var(--muted)}
+#stage .row{display:flex;flex-direction:row;align-items:center;gap:24px}
+#stage .row .card{flex:1}
+#stage .memo{font-size:26px;line-height:1.5;color:var(--muted);margin-top:24px}
+#stage .dark .card{background:var(--fg);border-color:var(--muted)}
+#stage .dark .card h3{color:var(--bg1)}
+#stage .dark .card p{color:var(--queue)}
+#stage .dark .memo{color:var(--queue)}
+#stage table{font-size:28px;color:var(--fg);width:100%}
+#stage th{background:var(--fg);color:var(--bg1);text-align:left;font-weight:700;padding:18px 24px}
+#stage td{padding:18px 24px;background:var(--card)}
+#stage .big{font-size:44px;font-weight:700;line-height:1.4;margin-bottom:32px}
+#stage .tag{display:inline-block;align-self:flex-start;font-size:26px;font-weight:700;padding:4px 18px;border-radius:var(--pill);background:var(--fg);color:var(--bg1);margin-bottom:24px}
+#stage .card .label{font-size:26px;font-weight:700;color:var(--accent);margin-bottom:10px}
+#stage .card .body{font-size:40px;line-height:1.7;color:var(--fg)}
+#stage .step{flex:1}
+#stage .step .pill{font-size:24px}
+#stage .step h3{font-size:32px}
+#stage .step p{font-size:24px}
+#stage .grid2 .card{padding:44px 48px}
+#stage .card p.pill{color:var(--btn-fg)}
+#stage .row{align-items:stretch}
+#stage .step p{line-height:1.5}
+#stage .step h3{margin-bottom:12px}
+#stage .card.step p{font-size:28px}
+#stage .card.step p.pill{font-size:26px}
+#stage .roles .card{padding:48px 40px}
+#stage .roles .card p{font-size:34px}
+#stage .roles .card p.pill{font-size:28px;margin-bottom:28px}
+#stage .check .card p,.check .card li{font-size:32px;line-height:1.7}
+#stage .check .card h3{margin-bottom:24px}
+#stage .dark .card li{color:var(--queue)}
+#stage .flow{margin-top:36px;gap:16px}
+#stage .flow .card{padding:20px 22px}
+#stage .flow .card h3{font-size:30px;margin-bottom:6px}
+#stage .flow .card p{font-size:24px}
+#stage .card.entry{border:4px dashed var(--fg);border-radius:var(--r2)}
+#stage h1{margin-bottom:0}
+#stage h2{margin-bottom:40px}
+#stage h3{margin-bottom:10px}
+#stage .eyebrow{margin-bottom:16px}
+#stage .eof{font-size:88px;font-weight:700}
+#stage .memo{margin-top:24px}
+#stage .card .label{margin-bottom:10px}
+#stage .card.step p.pill{margin-bottom:14px}
+#stage .card.step h3{margin-bottom:12px}
+#stage .ag h3{margin-bottom:4px}
+#stage .flow .card h3{margin-bottom:6px}
+#stage .lead{margin-bottom:28px}
+</style>
+<noscript><style>body{overflow:auto;height:auto}#stage{position:static;height:auto}#stage section{position:relative;visibility:visible;height:1080px}</style></noscript>
+</head>
+<body>
+<a class="back" href="../../">&larr; 一覧へ戻る</a>
+<main id="stage" style="max-width:none;padding:0">
+<section id="cover" class="dark cover" data-transition="fade" style="justify-content:center">
+<h1>業務パッケージ<br>開発指針</h1>
+</section>
+<section id="agenda" data-transition="fade">
+<h2>アジェンダ</h2>
+<div class="grid2">
+<div class="ag"><p class="n">1</p><div><h3>実行環境・開発環境</h3><p>原則Kiroを使う</p></div></div>
+<div class="ag"><p class="n">2</p><div><h3>責任範囲</h3><p>AIと決定論スクリプトの分担</p></div></div>
+<div class="ag"><p class="n">3</p><div><h3>書き込みの承認</h3><p>Kiroの権限設定で人の承認を挟む</p></div></div>
+<div class="ag"><p class="n">4</p><div><h3>テスト・開発言語</h3><p>自動テストとPython</p></div></div>
+</div>
+</section>
+<section id="env" data-transition="fade">
+<p class="eyebrow">1. 実行環境・開発環境</p>
+<h2>実行環境と開発環境は、原則Kiroにする</h2>
+<div class="grid2">
+<div class="card"><p class="label">実行環境</p><p class="body">業務パッケージは、<br>原則Kiro上で動かす。</p></div>
+<div class="card"><p class="label">開発環境</p><p class="body">業務パッケージの開発も、<br>原則Kiroで行う。</p></div>
+</div>
+</section>
+<section id="p1" data-transition="fade">
+<p class="eyebrow">2. 責任範囲</p>
+<h2>曖昧な処理はAI、誤れない処理はスクリプト</h2>
+<table>
+<tr><th style="width:36%">入力・出力の性質</th><th style="width:24%">担当</th><th style="width:40%">例</th></tr>
+<tr><td>曖昧なもの<br>（AIの柔軟さに任せる）</td><td><b style="color:var(--accent)">AI（Kiro）</b></td><td>依頼の聞き取り、<br>結果とエラーの説明</td></tr>
+<tr><td>決まっていて、<br>誤りが認められないもの</td><td><b style="color:var(--ok)">決定論スクリプト</b></td><td>入力チェック、変更内容の一覧作成、<br>書き込み、記録</td></tr>
+</table>
+<p class="memo" style="font-size:30px;margin-top:24px">決定論とは：同じ入力なら、いつ誰が実行しても必ず同じ結果になること。</p>
+<div class="row flow">
+<div class="card human"><h3>依頼</h3><p>人がKiroに頼む</p></div>
+<x-shape kind="arrow-right" style="width:48px;height:32px;background:var(--fg);align-self:center"></x-shape>
+<div class="card ai"><h3>AI（Kiro）</h3><p>依頼を聞き取る</p></div>
+<x-shape kind="arrow-right" style="width:48px;height:32px;background:var(--fg);align-self:center"></x-shape>
+<div class="card entry"><h3>skill</h3><p><b>スクリプトの入口</b><br>いつ使うか・実行コマンド</p></div>
+<x-shape kind="arrow-right" style="width:48px;height:32px;background:var(--fg);align-self:center"></x-shape>
+<div class="card script"><h3>決定論スクリプト</h3><p>業務ルールに沿って処理</p></div>
+</div>
+</section>
+<section id="p5" data-transition="fade">
+<p class="eyebrow">3. 書き込みの承認</p>
+<h2>重要な書き込みは、人の承認を挟む</h2>
+<p class="lead" style="margin-bottom:28px">プロンプトでの指示は、必ず守られるとは限らない。<br>Kiroの権限設定（permission）で、書き込みの実行時に人の承認を挟む。</p>
+<div class="row">
+<div class="card step"><p class="pill script">スクリプト</p><h3>事前確認</h3><p>書き込みなしで<br>計画レポートと<br>確認コードを出す</p></div>
+<x-shape kind="arrow-right" style="width:56px;height:36px;background:var(--fg);align-self:center"></x-shape>
+<div class="card step"><p class="pill human">人</p><h3>承認</h3><p>計画レポートで<br>件数・削除・リスクを確認し<br>確認コードを見比べる</p></div>
+<x-shape kind="arrow-right" style="width:56px;height:36px;background:var(--fg);align-self:center"></x-shape>
+<div class="card step"><p class="pill script">スクリプト</p><h3>書き込み</h3><p>コードが一致した<br>ときだけ実行</p></div>
+</div>
+</section>
+<section id="p4" data-transition="fade">
+<p class="eyebrow">4. テスト・開発言語</p>
+<h2>自動テストを書き、Pythonで開発する</h2>
+<div class="grid2">
+<div class="card"><p class="label">テスト</p><p class="body">決定論のロジックを、自動テストで担保する。</p></div>
+<div class="card"><p class="label">開発言語</p><p class="body">業務スクリプトはPythonで書く。外部ライブラリは最小限にする。</p></div>
+</div>
+</section>
+<section id="eof" class="dark cover" data-transition="fade" style="justify-content:center;align-items:center">
+<p class="eof">EOF</p>
+</section>
+</main>
+<script>
+const s=[...document.querySelectorAll('#stage section')],st=document.getElementById('stage');let i=0;
+function show(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach((e,k)=>e.classList.toggle('on',k===i));history.replaceState(null,'','#'+(i+1))}
+function fit(){st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key))show(i+1);if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key))show(i-1)});
+addEventListener('click',e=>{if(!e.target.closest('a'))show(e.clientX<innerWidth/3?i-1:i+1)});
+addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1));
+fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
