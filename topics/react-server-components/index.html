@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- FAVICON:BEGIN -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%239a8cff'/%3E%3Cstop%20offset='1'%20stop-color='%236b5ce7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='16'%20fill='url(%23g)'/%3E%3Cpath%20d='M32%2025c-5-3.2-12-3.6-19-1.6v23c7-2%2014-1.6%2019%201.6z'%20fill='%23fff'/%3E%3Cpath%20d='M32%2025c5-3.2%2012-3.6%2019-1.6v23c-7-2-14-1.6-19%201.6z'%20fill='%23fff'%20fill-opacity='.82'/%3E%3Cpath%20d='M32%2025v23'%20stroke='%236b5ce7'%20stroke-width='2'%20stroke-linecap='round'/%3E%3Cpath%20d='M18%2030c4-.9%208-.7%2011%20.7M18%2036c4-.9%208-.7%2011%20.7M35%2031c3-1.4%207-1.6%2011-.7M35%2037c3-1.4%207-1.6%2011-.7'%20stroke='%239a8cff'%20stroke-width='2'%20stroke-linecap='round'%20fill='none'/%3E%3Cpath%20d='M48%207l2%205%205%202-5%202-2%205-2-5-5-2%205-2z'%20fill='%23ffd166'/%3E%3C/svg%3E">
+<!-- FAVICON:END -->
+<title>React Server Components 入門</title>
+<style>
+/* THEME:BEGIN soft v1 */
+/* このブロックは .claude/skills/write-topic-html/theme.css が定義元。各ページへは python3 scripts/theme.py apply で同期する。手で編集しない。 */
+:root {
+  --bg1:#f5f1ff; --bg2:#eaf4ff; --bg:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 100%);
+  --card:#ffffff; --card2:#f6f4ff; --border:#e6e3f5; --code:#f3f1ff;
+  --fg:#2b2a3a; --muted:#6a6980; --accent:#6b5ce7; --accent2:#9a8cff; --btn-fg:#ffffff;
+  --queue:#eceaf8; --warn:#b45309; --ok:#047857; --err:#b91c1c;
+  --c0:#9d8cff; --c1:#ffb877; --c2:#62d6b4; --c3:#ff8fb8; --c4:#c4a1ff; --c5:#6fd3ea; --c6:#b6e26b; --c7:#d6a3ff; --cp:#b9b8c9; --on-c:#2b2a3a;
+  --shadow:0 12px 32px rgba(124,108,240,.16); --btnshadow:0 6px 16px rgba(107,92,231,.32);
+  --r:26px; --r2:16px; --pill:999px; --bar:10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1:#17162a; --bg2:#111a2e;
+    --card:#211f36; --card2:#2a2845; --border:#34325a; --code:#191830;
+    --fg:#ecebff; --muted:#a8a6c4; --accent:#a79bff; --accent2:#7c6cf0; --btn-fg:#17162a;
+    --queue:#2f2d4d; --warn:#fbbf24; --ok:#34d399; --err:#f87171;
+    --c0:#a79bff; --c1:#ffbd85; --c2:#6fe0c0; --c3:#ff9cc4; --c4:#c9b0ff; --c5:#7fdcf0; --c6:#c3ea7e; --c7:#dcb3ff; --cp:#7d7b9b; --on-c:#17162a;
+    --shadow:0 12px 32px rgba(0,0,0,.45); --btnshadow:0 6px 16px rgba(0,0,0,.4);
+  }
+}
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; background:var(--bg); background-attachment:fixed; color:var(--fg);
+       font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height:1.7; }
+main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+a { color:var(--accent); }
+h1 { margin:8px 0 4px; font-size:1.8rem; letter-spacing:-.01em; }
+h2 { margin:32px 0 8px; font-size:1.25rem; }
+h3 { margin:16px 0 6px; font-size:1rem; }
+.muted { color:var(--muted); }
+.card { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:16px 20px; }
+:root { --i-info:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%2011v7M12%206v.5%27/%3E%3C/svg%3E"); --i-warn:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v9M12%2018v.5%27/%3E%3C/svg%3E"); --i-ask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%209a3%203%200%201%201%204.5%202.6c-1%20.6-1.5%201.200-1.500%202.400M12%2018v.5%27/%3E%3C/svg%3E"); --i-summary:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M9%206h11M9%2012h11M9%2018h11M4%206h.5M4%2012h.5M4%2018h.5%27/%3E%3C/svg%3E"); --i-code:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%207l-5%205%205%205M16%207l5%205-5%205%27/%3E%3C/svg%3E"); --i-demo:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M8%205l11%207-11%207z%27/%3E%3C/svg%3E"); --i-page:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.2%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M6%203h9l4%204v14H6zM9%2012h7M9%2016h7%27/%3E%3C/svg%3E"); }
+.note { position:relative; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); padding:14px 18px 14px 54px; font-size:.92rem; --tone:var(--accent); --icon:var(--i-info); }
+.note.warn { --tone:var(--warn); --icon:var(--i-warn); }
+.note.unknown { --tone:var(--warn); --icon:var(--i-ask); }
+.note::before { content:""; position:absolute; left:16px; top:14px; width:26px; height:26px; border-radius:var(--pill); background:var(--tone); }
+.note::after { content:""; position:absolute; left:21px; top:19px; width:16px; height:16px; background:var(--card); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic::before { content:""; display:inline-block; width:1em; height:1em; margin-right:.45em; vertical-align:-.125em; background:var(--accent); -webkit-mask:var(--icon) center/contain no-repeat; mask:var(--icon) center/contain no-repeat; }
+.ic-summary { --icon:var(--i-summary); }
+.ic-code { --icon:var(--i-code); }
+.ic-demo { --icon:var(--i-demo); }
+.ic-info { --icon:var(--i-info); }
+.ic-page { --icon:var(--i-page); }
+.btn { font:inherit; font-weight:600; padding:8px 20px; border:1px solid transparent; border-radius:var(--pill); cursor:pointer;
+       background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--btn-fg); box-shadow:var(--btnshadow); margin-right:8px; }
+.btn.ghost { background:transparent; color:var(--accent); border-color:var(--accent); box-shadow:none; }
+.tabs { display:flex; flex-wrap:wrap; gap:6px; margin:20px 0 14px; }
+.tab { font:inherit; font-size:.92rem; padding:8px 16px; border:1px solid var(--border); border-radius:var(--pill); cursor:pointer; background:var(--card); color:var(--muted); }
+.tab[aria-selected=true] { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--btn-fg); font-weight:700; border-color:transparent; box-shadow:var(--btnshadow); }
+fieldset { margin:0 0 12px; padding:8px 12px; border:1px solid var(--border); border-radius:var(--r2); background:var(--card2); }
+legend { padding:0 6px; font-size:.82rem; color:var(--muted); }
+fieldset label { display:block; font-size:.92rem; }
+select { font:inherit; padding:4px 8px; background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:var(--r2); }
+input[type=range] { width:100%; accent-color:var(--accent); }
+pre { margin:6px 0 0; padding:12px 16px; overflow-x:auto; font-size:.85rem; background:var(--code); border-radius:var(--r2); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+table { width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; font-size:.88rem; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); }
+th, td { padding:8px 10px; text-align:left; vertical-align:top; border-bottom:1px solid var(--border); }
+.list { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+.list a { display:block; padding:16px 20px; background:var(--card); border-radius:var(--r2); box-shadow:var(--shadow); color:var(--accent); text-decoration:none; font-weight:700; }
+.list a:hover { outline:2px solid var(--accent2); }
+.list small { display:block; color:var(--muted); font-weight:400; }
+svg { width:100%; height:auto; display:block; }
+svg text { fill:var(--fg); font-size:11px; font-family:inherit; }
+svg text.on { fill:var(--on-c); font-weight:700; }
+svg .bar { rx:var(--bar); ry:var(--bar); }
+svg .lane { rx:8px; ry:8px; fill:var(--queue); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+/* THEME:END */
+/* ここからこのページ専用のCSS。色は var(--*)、角丸は var(--r) / var(--r2) / var(--pill) を使う（直書き禁止） */
+.scroll { overflow-x:auto; }
+.note { margin:12px 0; }
+section.card h3:not(:first-child) { margin-top:28px; }
+.tree { list-style:none; margin:12px 0; padding:0; display:grid; gap:8px; }
+.tree li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 12px; background:var(--card2); border:1px solid var(--border); border-left:6px solid var(--c2); border-radius:var(--r2); }
+.tree li.client { border-left-color:var(--c1); }
+.tree label { display:flex; flex-wrap:wrap; align-items:center; gap:0 8px; flex:1 1 200px; cursor:pointer; }
+.badge { padding:2px 12px; font-size:.8rem; font-weight:700; background:var(--c2); color:var(--on-c); border-radius:var(--pill); }
+.client .badge { background:var(--c1); }
+.msg { flex-basis:100%; margin:0; font-size:.85rem; color:var(--err); }
+.msg:empty { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../../">&larr; 一覧へ戻る</a></p>
+  <h1>React Server Components 入門</h1>
+  <p class="muted">サーバーとクライアントの境界、データの渡し方、Next.js（App Router）での使われ方</p>
+
+  <h2 class="ic ic-summary">概要</h2>
+  <section class="card">
+    <ul>
+      <li>React Server Components（RSC）は、コンポーネントを<strong>サーバー側だけで実行するもの</strong>と<strong>ブラウザでも動くもの</strong>に分ける仕組み</li>
+      <li>Server Component のコードはブラウザに送られない。DB や秘密の値を直接使え、<code>async</code> / <code>await</code> も書ける</li>
+      <li>state やクリック処理が必要な部分だけ、<code>'use client'</code> を付けて Client Component にする</li>
+      <li>ブラウザからサーバーの関数を呼ぶときは、<code>'use server'</code> を付けた Server Function を使う</li>
+      <li>RSC を使うには対応したフレームワークやバンドラーが必要。代表が Next.js の App Router</li>
+    </ul>
+    <p class="note">React 19.3.1 と Next.js 16.5.3（2026年12月時点の最新版）を前提にしています。</p>
+
+    <h3>2種類のコンポーネント</h3>
+    <div class="scroll"><table>
+      <tr><th></th><th>Server Component</th><th>Client Component</th></tr>
+      <tr><td>印</td><td>なし（RSC 環境での既定）</td><td>ファイル先頭に <code>'use client'</code></td></tr>
+      <tr><td>動く場所</td><td>サーバー（ビルド時またはリクエスト時）</td><td>サーバー（最初の HTML 作成）とブラウザ</td></tr>
+      <tr><td>ブラウザへ送るもの</td><td>実行結果だけ</td><td>コードと props</td></tr>
+      <tr><td>できること</td><td>DB・ファイル・秘密の値の利用、<code>await</code></td><td><code>useState</code>、<code>useEffect</code>、<code>onClick</code>、ブラウザの API</td></tr>
+      <tr><td>できないこと</td><td>state、effect、イベント処理</td><td><code>async</code> コンポーネント、DB への直接アクセス</td></tr>
+    </table></div>
+
+    <h3>SSR との違い</h3>
+    <p>SSR は「HTML をサーバーで作る」仕組み、RSC は「コンポーネントのコードをどこで動かすか」を分ける仕組みです。別のもので、Next.js は両方を使います。</p>
+    <ul>
+      <li><strong>SSR だけの場合</strong>: HTML をサーバーで作り、同じコンポーネントのコードもブラウザへ送って動かし直す（ハイドレーション）</li>
+      <li><strong>RSC を加えた場合</strong>: Server Component のコードは送らず、ハイドレーションするのは Client Component だけ</li>
+    </ul>
+
+    <h3>表示までの流れ</h3>
+    <ol>
+      <li>サーバーが Server Component を実行し、<strong>RSC ペイロード</strong>を作る。中身は、描画結果、Client Component の場所と props</li>
+      <li>最初の表示では、ペイロードと Client Component から HTML も作って送る</li>
+      <li>ブラウザは HTML をすぐ表示し、Client Component をハイドレーションして操作できるようにする</li>
+      <li>以降のページ移動では HTML を作らず、RSC ペイロードだけを受け取って画面を更新する</li>
+    </ol>
+  </section>
+
+  <h2 class="ic ic-code">コード例</h2>
+  <section class="card">
+    <p>題材は、一覧と追加フォームとコメントがある小さなノートアプリです。前半は React の機能、後半は Next.js の機能です。</p>
+
+    <h3>1. サーバーでデータを読む</h3>
+    <p>コンポーネントの中で <code>await</code> できます。表示用の API や <code>useEffect</code> での取得は不要です。</p>
+<pre><code>import { getNotes } from '@/lib/notes'
+
+export async function NoteList() {
+  const notes = await getNotes() // サーバーで実行される
+  return (
+    &lt;ul&gt;
+      {notes.map((n) =&gt; &lt;li key={n.id}&gt;{n.title}&lt;/li&gt;)}
+    &lt;/ul&gt;
+  )
+}</code></pre>
+
+    <h3>2. 操作する部分だけ Client Component にする</h3>
+<pre><code>'use client'
+
+import { useState } from 'react'
+
+export function Panel({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(true)
+  return (
+    &lt;section&gt;
+      &lt;button onClick={() =&gt; setOpen(!open)}&gt;開閉&lt;/button&gt;
+      {open &amp;&amp; children}
+    &lt;/section&gt;
+  )
+}</code></pre>
+    <p><code>'use client'</code> は「ここから先はブラウザ用」という<strong>境界</strong>です。このファイルが import するものも、すべてブラウザに送られます。印は境界の入口に1回付ければ足ります。</p>
+
+    <h3>3. Client の中に Server を入れる</h3>
+    <p>Client Component から Server Component は import できません。代わりに、親の Server Component が <code>children</code> などの props で渡します。</p>
+<pre><code>// Server Component
+&lt;Panel&gt;
+  &lt;NoteList /&gt;
+&lt;/Panel&gt;</code></pre>
+    <p><code>NoteList</code> はサーバーで実行され、<code>Panel</code> は出来上がった結果を受け取るだけです。</p>
+
+    <h3>4. 待たずに Promise を渡す</h3>
+    <p>時間のかかるデータは、サーバーで <code>await</code> せずに Promise のまま渡せます。Client Component は <code>use</code> で読みます。届くまでは <code>Suspense</code> の <code>fallback</code> が出ます。</p>
+<pre><code>// Server Component
+function LatestComments() {
+  const promise = getComments() // await しない
+  return &lt;Comments promise={promise} /&gt;
+}
+
+// 使う側
+&lt;Suspense fallback={&lt;p&gt;コメントを読み込み中…&lt;/p&gt;}&gt;
+  &lt;LatestComments /&gt;
+&lt;/Suspense&gt;</code></pre>
+<pre><code>'use client'
+
+import { use } from 'react'
+
+export function Comments({ promise }: { promise: Promise&lt;string[]&gt; }) {
+  const comments = use(promise)
+  return &lt;ul&gt;{comments.map((c) =&gt; &lt;li key={c}&gt;{c}&lt;/li&gt;)}&lt;/ul&gt;
+}</code></pre>
+
+    <h3>5. Context を渡す（React 19.3 から簡単に）</h3>
+    <p>Server Component は Context を作れず、<code>useContext</code> で読むこともできません。ただし 19.3 からは、<code>'use client'</code> のファイルで作った Context を直接描画できます。以前必要だった、Provider を包むだけの部品は不要です。</p>
+<pre><code>// user-context.ts
+'use client'
+import { createContext } from 'react'
+
+export const UserContext = createContext&lt;string | null&gt;(null)</code></pre>
+<pre><code>// Server Component
+import { UserContext } from './user-context'
+
+export async function UserLayout({ children }: { children: React.ReactNode }) {
+  const name = await getUserName()
+  return &lt;UserContext value={name}&gt;{children}&lt;/UserContext&gt;
+}</code></pre>
+
+    <h3>6. Next.js: ファイルの役割</h3>
+    <p>App Router では <code>app/</code> 以下が最初から Server Component です。<code>page.tsx</code> がページ、<code>layout.tsx</code> が共通の枠になります。</p>
+<pre><code>app/
+  layout.tsx      Server  共通の枠
+  page.tsx        Server  ページ本体
+  panel.tsx       Client  開閉ボタン
+  comments.tsx    Client  コメント表示
+  add-note.tsx    Client  追加フォーム
+  actions.ts      Server Function
+lib/
+  notes.ts        サーバー専用のデータ処理</code></pre>
+    <p>これまでの例を <code>page.tsx</code> で組み合わせます。</p>
+<pre><code>// app/page.tsx
+import { Suspense } from 'react'
+import { AddNote } from './add-note'
+import { Panel } from './panel'
+// NoteList と LatestComments は同じファイルに定義
+
+export default function Page() {
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;ノート&lt;/h1&gt;
+      &lt;AddNote /&gt;
+      &lt;Panel&gt;&lt;NoteList /&gt;&lt;/Panel&gt;
+      &lt;Suspense fallback={&lt;p&gt;コメントを読み込み中…&lt;/p&gt;}&gt;
+        &lt;LatestComments /&gt;
+      &lt;/Suspense&gt;
+    &lt;/main&gt;
+  )
+}</code></pre>
+
+    <h3>7. Next.js: キャッシュと表示の速さ</h3>
+    <p>Cache Components を有効にすると、データ取得は既定でリクエストのたびに実行されます。使い回したいものにだけ <code>'use cache'</code> を付けます。<code>create-next-app</code> の推奨設定では最初から有効です。</p>
+<pre><code>// next.config.ts
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+}
+export default nextConfig</code></pre>
+<pre><code>// lib/notes.ts
+import 'server-only' // ブラウザ側で import するとビルドエラーになる
+import { cacheLife, cacheTag } from 'next/cache'
+
+export async function getNotes() {
+  'use cache'
+  cacheLife('hours') // 保存する期間の目安
+  cacheTag('notes')  // 後で更新するための名前
+  return db.notes.findMany()
+}
+
+export async function getComments() {
+  return db.comments.latest() // キャッシュしない
+}</code></pre>
+    <p>ページは次のように分かれて届きます（Partial Prerendering）。</p>
+    <div class="scroll"><table>
+      <tr><th>部分</th><th>作る時</th><th>届き方</th></tr>
+      <tr><td>見出し、フォーム</td><td>ビルド時</td><td rowspan="3">最初の HTML ですぐ届く</td></tr>
+      <tr><td>一覧（<code>'use cache'</code>）</td><td>ビルド時。期限や更新で作り直す</td></tr>
+      <tr><td>「読み込み中…」</td><td>ビルド時</td></tr>
+      <tr><td>コメント</td><td>リクエストごと</td><td>用意でき次第、後から届く</td></tr>
+    </table></div>
+    <p class="note"><code>Suspense</code> も <code>'use cache'</code> も無しでデータを読むと、ビルドが止まり、どちらかを使うよう案内されます。<code>cookies()</code>、<code>headers()</code>、<code>searchParams</code> を読む部分も <code>Suspense</code> で囲みます。</p>
+
+    <h3>8. Next.js: データを更新する</h3>
+    <p><code>'use server'</code> の関数はサーバーで動き、ブラウザからは通信で呼ばれます。更新後に <code>updateTag</code> を呼ぶと、同じ名前のキャッシュが作り直され、新しい一覧が表示されます。</p>
+<pre><code>// app/actions.ts
+'use server'
+
+import { updateTag } from 'next/cache'
+import { insertNote } from '@/lib/notes'
+
+export async function addNote(prev: string | null, formData: FormData) {
+  // 実際のアプリでは、ここでログインと権限も確認する
+  const title = formData.get('title')
+  if (typeof title !== 'string' || title.trim() === '') {
+    return 'タイトルを入力してください'
+  }
+  await insertNote(title.trim())
+  updateTag('notes')
+  return null
+}</code></pre>
+<pre><code>// app/add-note.tsx
+'use client'
+
+import { useActionState } from 'react'
+import { addNote } from './actions'
+
+export function AddNote() {
+  const [error, action, pending] = useActionState(addNote, null)
+  return (
+    &lt;form action={action}&gt;
+      &lt;input name="title" aria-label="タイトル" /&gt;
+      &lt;button disabled={pending}&gt;追加&lt;/button&gt;
+      {error &amp;&amp; &lt;p role="alert"&gt;{error}&lt;/p&gt;}
+    &lt;/form&gt;
+  )
+}</code></pre>
+    <p class="note">これらを組み合わせたアプリを React 19.3.1 と Next.js 16.5.3 でビルドし、段階的な表示、開閉、入力エラー、追加後の一覧更新を確かめました。DB の部分はメモリ上の配列で代用しています。</p>
+  </section>
+
+  <h2 class="ic ic-demo">デモ</h2>
+  <section class="card">
+    <h3>境界を動かしてみる</h3>
+    <p><code>'use client'</code> を付け外しして、ブラウザに送られる範囲と、動かなくなる部品を確かめてください。字下げは import の関係です。</p>
+    <ul class="tree" id="tree"></ul>
+    <fieldset>
+      <legend>Panel への NoteList の入れ方</legend>
+      <label><input type="radio" name="how" value="children" checked> Page が <code>children</code> として渡す</label>
+      <label><input type="radio" name="how" value="import"> Panel が直接 import する</label>
+    </fieldset>
+    <p id="sum" class="note" aria-live="polite"></p>
+    <button type="button" class="btn ghost" id="reset">最初に戻す</button>
+    <noscript><p>デモの操作には JavaScript が必要です。</p></noscript>
+  </section>
+
+  <h2 class="ic ic-info">注意</h2>
+  <section class="card">
+    <h3>間違えやすい点</h3>
+    <ul>
+      <li><strong><code>'use server'</code> は Server Component の印ではない</strong>。Server Function の印で、Server Component に印はない</li>
+      <li><strong>Client Component もサーバーで動く</strong>。最初の HTML を作るときに実行されるので、描画中に <code>window</code> を直接使うと失敗する</li>
+      <li><strong>ページ全体に <code>'use client'</code> を付けない</strong>。ブラウザに送るコードが増える。ボタンなど末端の部品に付ける</li>
+    </ul>
+    <h3>境界を越えて渡せる props</h3>
+    <div class="scroll"><table>
+      <tr><th>渡せる</th><th>渡せない</th></tr>
+      <tr><td>文字列・数値・真偽値などの基本の値、配列、普通のオブジェクト、<code>Date</code>、<code>Map</code>、<code>Set</code>、JSX、Promise、Server Function</td><td>普通の関数（<code>onClick</code> の処理など）、クラスとそのインスタンス</td></tr>
+    </table></div>
+    <h3>セキュリティ</h3>
+    <ul>
+      <li><strong>props はブラウザから見える</strong>。DB の行をそのまま渡さず、表示に必要な項目だけを渡す</li>
+      <li><strong>Server Function は公開された入口と同じ</strong>。画面を通さず直接呼べるので、毎回、関数の中で入力・ログイン・権限を確認する</li>
+      <li><strong>古い版を使わない</strong>。2025年12月に、認証なしで任意のコードを実行できる脆弱性（CVE-2025-55182）が公表された。その後の修正も含むのは 19.0.4、19.1.5、19.2.4 以降。Next.js は RSC の処理を内蔵するので、<code>next</code> 自体の更新が必要</li>
+    </ul>
+  </section>
+
+  <h2 class="ic ic-info">補足</h2>
+  <section class="card">
+    <h3>どちらを使うか迷ったら</h3>
+    <ol>
+      <li>まず Server Component で書く</li>
+      <li>state、イベント処理、effect、ブラウザの API が必要になったら、その部分だけを別ファイルに切り出して <code>'use client'</code> を付ける</li>
+      <li>待ち時間のある部分を <code>Suspense</code> で囲む</li>
+      <li>使い回してよいデータに <code>'use cache'</code> を付ける</li>
+    </ol>
+    <h3>React と Next.js の分担</h3>
+    <div class="scroll"><table>
+      <tr><th>React の機能</th><th>Next.js の機能</th></tr>
+      <tr><td><code>'use client'</code>、<code>'use server'</code>、<code>Suspense</code>、<code>use</code>、<code>useActionState</code></td><td><code>app/</code> のルーティング、<code>'use cache'</code>、<code>cacheLife</code>、<code>cacheTag</code>、<code>updateTag</code>、<code>cookies()</code></td></tr>
+    </table></div>
+    <p>RSC は React 19 で安定版です。ただし、フレームワークやバンドラーを作るための内部 API は 19.x の間でも変わることがあります。App Router は、Next.js に同梱された canary 版の React を使います（16.5.3 では <code>19.3.0-canary</code>）。</p>
+    <h3>古い記事を読むとき</h3>
+    <p>Next.js のキャッシュは版によって大きく違います。<code>fetch</code> の自動キャッシュや <code>export const revalidate</code> を使う説明は、Cache Components より前の方式です。</p>
+    <h3>参考</h3>
+    <ul>
+      <li><a href="https://react.dev/reference/rsc/server-components">React: Server Components</a></li>
+      <li><a href="https://react.dev/reference/rsc/use-client">React: 'use client'</a> / <a href="https://react.dev/reference/rsc/use-server">'use server'</a></li>
+      <li><a href="https://react.dev/blog/2026/09/09/react-19-3">React 19.3 の発表</a></li>
+      <li><a href="https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components">React: RSC の脆弱性と修正版</a></li>
+      <li><a href="https://nextjs.org/docs/app/getting-started/server-and-client-components">Next.js: Server and Client Components</a></li>
+      <li><a href="https://nextjs.org/docs/app/getting-started/caching">Next.js: Caching</a></li>
+    </ul>
+  </section>
+</main>
+<script>
+(function () {
+  var parts = [
+    { id: 'Page', from: null, need: '', desc: 'ページ本体' },
+    { id: 'Header', from: 'Page', need: '', desc: '見出しだけ' },
+    { id: 'SearchBox', from: 'Header', need: 'client', desc: 'useState を使う' },
+    { id: 'Panel', from: 'Page', need: 'client', desc: 'useState を使う' },
+    { id: 'NoteList', from: 'Page', need: 'server', desc: 'await で DB を読む' }
+  ];
+  var marks;
+  var tree = document.getElementById('tree');
+  function how() { return document.querySelector('input[name=how]:checked').value; }
+  function parent(p) { return p.id === 'NoteList' && how() === 'import' ? 'Panel' : p.from; }
+  function get(id) { return parts.filter(function (p) { return p.id === id; })[0]; }
+  function isClient(p) { return marks[p.id] || (!!parent(p) && isClient(get(parent(p)))); }
+  function depth(p) { return parent(p) ? 1 + depth(get(parent(p))) : 0; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  parts.forEach(function (p) {
+    var li = el('li'), label = el('label'), box = el('input');
+    box.type = 'checkbox';
+    box.onchange = function () { marks[p.id] = box.checked; render(); };
+    label.append(box, el('b', '', p.id), el('small', 'muted', p.desc));
+    p.li = li; p.box = box; p.badge = el('span', 'badge'); p.msg = el('p', 'msg');
+    li.append(label, p.badge, p.msg);
+    tree.append(li);
+  });
+  function render() {
+    var sent = [], bad = 0;
+    parts.forEach(function (p) {
+      var c = isClient(p), msg = '';
+      if (c) sent.push(p.id);
+      if (p.need === 'client' && !c) msg = 'エラー: Server Component では useState を使えない';
+      if (p.need === 'server' && c) msg = 'エラー: Client Component は async にできず、DB も読めない';
+      if (msg) bad++;
+      p.box.checked = marks[p.id];
+      p.li.style.marginLeft = depth(p) * 20 + 'px';
+      p.li.className = c ? 'client' : '';
+      p.badge.textContent = c ? (marks[p.id] ? 'Client' : 'Client（import 元から）') : 'Server';
+      p.msg.textContent = msg;
+    });
+    var sum = document.getElementById('sum');
+    sum.className = bad ? 'note warn' : 'note';
+    sum.textContent = 'ブラウザに送られるコード: ' + (sent.join('、') || 'なし') + '。' +
+      (bad ? '動かない部品が ' + bad + ' 個あります。' : 'すべて動きます。');
+  }
+  function reset() {
+    marks = { Page: false, Header: false, SearchBox: true, Panel: true, NoteList: false };
+    document.querySelector('input[name=how][value=children]').checked = true;
+    render();
+  }
+  document.querySelectorAll('input[name=how]').forEach(function (r) { r.onchange = render; });
+  document.getElementById('reset').onclick = reset;
+  reset();
+})();
+</script>
+</body>
+</html>
